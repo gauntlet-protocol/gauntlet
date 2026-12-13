@@ -14,3 +14,4 @@ jobs:
       - run: python -B -m unittest discover -s adversarial/v1/a05 -v
       - run: python -B -m unittest discover -s adversarial/v1 -p test_stateful.py -v
       - run: python -B -m unittest discover -s adversarial/v2 -v
+      - run: python -B -m unittest discover -s adversarial/v2/isolated -v
