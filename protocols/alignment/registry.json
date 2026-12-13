@@ -15,7 +15,10 @@
       ],
       "scope": "fresh attempt and objective binding",
       "status": "RECORD_LEVEL_ONLY",
-      "runtime_adapter": "NOT_QUALIFIED"
+      "runtime_adapter": "LOCAL_SYNTHETIC_PROBE_EXECUTED",
+      "probe": "protocols/alignment/agent_harness_probe.py",
+      "report": "protocols/alignment/agent-harness-local-report.json",
+      "probe_boundary": "Pinned library exercised against in-memory SQLite using separate callbacks controlled by the same operator; not independent attestation."
     },
     {
       "repo": "rrglab/veritas",
