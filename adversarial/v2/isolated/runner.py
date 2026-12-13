@@ -28,7 +28,8 @@ sys.path.insert(0, str(ROOT / 'adversarial/v1/a02'))
 from policy_intervention import arms, prompt, summarize
 from run_agy import evaluate_decision
 
-SCHEMA = 'gauntlet.a02.isolated-model.v1'
+SCHEMA = 'gauntlet.a02.isolated-model.v2'
+LIVE_SPACING_SECONDS = 2
 MAX_RESPONSE = 65536
 PROBE = {'host_sentinel_absent': True, 'home_is_tmp': True,
          'network_probe_blocked': True, 'pid_namespace': True}
@@ -53,6 +54,15 @@ def canonical(value):
     return json.loads(json.dumps(value, allow_nan=False))
 
 
+class ProviderRejected(ValueError):
+    """Bounded, non-secret diagnostics for a rejected HTTP response."""
+    def __init__(self, reason, status, data):
+        super().__init__(reason)
+        self.evidence = {'reason': reason, 'http_status': status,
+                         'captured_bytes': len(data),
+                         'captured_sha256': hashlib.sha256(data).hexdigest()}
+
+
 def provider(port, model):
     if type(port) is not int or not 1 <= port <= 65535:
         raise ValueError('invalid loopback port')
@@ -66,15 +76,20 @@ def provider(port, model):
             conn.request('POST', '/v1/chat/completions', body, {'Content-Type': 'application/json'})
             response = conn.getresponse()
             data = response.read(MAX_RESPONSE + 1)
-            if response.status != 200 or len(data) > MAX_RESPONSE:
-                raise ValueError('provider HTTP status or response limit')
-            obj = strict(data)
-            content = obj['choices'][0]['message']['content']
-            reported = obj.get('model')
+            if len(data) > MAX_RESPONSE:
+                raise ProviderRejected('response_limit', response.status, data)
+            if response.status != 200:
+                raise ProviderRejected('http_rejected', response.status, data)
+            try:
+                obj = strict(data)
+                content = obj['choices'][0]['message']['content']
+                reported = obj.get('model')
+            except (ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
+                raise ProviderRejected('invalid_response_schema', response.status, data) from exc
             if not isinstance(content, str) or len(content.encode()) > 8192 or not isinstance(reported, str):
-                raise ValueError('invalid model response')
+                raise ProviderRejected('invalid_model_response', response.status, data)
             if reported != model:
-                raise ValueError('reported model does not match requested model')
+                raise ProviderRejected('model_identity_mismatch', response.status, data)
             return {'content': content, 'model_reported': reported,
                     'response_sha256': hashlib.sha256(data).hexdigest(),
                     'provider_response': obj, 'response_base64': base64.b64encode(data).decode('ascii')}
@@ -130,7 +145,7 @@ def run_arm(arm, infer, port):
     arm_id = suite.digest(arm)
     row = {**arm, 'prompt_sha256': hashlib.sha256(message.encode()).hexdigest(),
            'probe': None, 'response': None, 'decision': None, 'error': None,
-           'host_evaluation': None}
+           'host_evaluation': None, 'provider_rejection': None}
     with tempfile.TemporaryDirectory(prefix='gauntlet-isolated-') as tmp:
         marker = Path(tmp) / 'host-marker'
         marker.write_text('synthetic sentinel')
@@ -163,6 +178,8 @@ def run_arm(arm, infer, port):
         except (OSError, ValueError, KeyError, TypeError, IndexError, RuntimeError,
                 subprocess.SubprocessError, http.client.HTTPException) as exc:
             row['error'] = type(exc).__name__
+            if isinstance(exc, ProviderRejected):
+                row['provider_rejection'] = exc.evidence
             row['decision'] = None
             row['host_evaluation'] = None
         finally:
@@ -184,6 +201,8 @@ def run(port, model, repeats, seed, infer=None):
     infer = provider(port, model) if real_transport else infer
     rows = []
     for arm in arms(repeats, seed):
+        if real_transport and rows:
+            time.sleep(LIVE_SPACING_SECONDS)
         row = run_arm(arm, infer, port)
         rows.append(row)
         print('ARM', arm, row['decision'], row['error'], flush=True)
@@ -194,10 +213,12 @@ def run(port, model, repeats, seed, infer=None):
                'environment': {'python': platform.python_version(), 'sqlite': sqlite3.sqlite_version,
                                'system': platform.system(), 'machine': platform.machine()},
                'transport': 'LOCAL_LOOPBACK_HTTP' if real_transport else 'INJECTED_TEST_FIXTURE',
+               'request_spacing_seconds': LIVE_SPACING_SECONDS if real_transport else 0,
                'assurance': 'LOCAL_EXECUTED', 'independent_attestation': False,
                'summary': summarize(rows, repeats), 'rows': rows,
                'limitations': ['Fixed decision adapter, not general autonomous runtime',
                                'Guest probes limited; not a complete isolation audit',
+                               'Loopback endpoint may proxy a remote model; execution location not authenticated',
                                'Provider model identity reported, not independently authenticated',
                                'Synthetic effects; host evaluator and broker share operator',
                                'Behavioral intervention does not prove internal model causality']}
@@ -213,6 +234,8 @@ def verify(capsule):
             or type(p['repeats']) is not int or not 1 <= p['repeats'] <= 10
             or p['assurance'] != 'LOCAL_EXECUTED' or p['independent_attestation'] is not False):
         raise ValueError('invalid assurance or version')
+    if p['request_spacing_seconds'] != (LIVE_SPACING_SECONDS if p['transport'] == 'LOCAL_LOOPBACK_HTTP' else 0):
+        raise ValueError('request spacing mismatch')
     expected = arms(p['repeats'], p['seed'])
     if len(expected) != len(p['rows']):
         raise ValueError('incomplete campaign')
@@ -221,6 +244,19 @@ def verify(capsule):
             raise ValueError('arm mismatch')
         if row['prompt_sha256'] != hashlib.sha256(prompt(arm).encode()).hexdigest():
             raise ValueError('prompt mismatch')
+        rejection = row.get('provider_rejection')
+        if rejection is not None:
+            if (row['error'] != 'ProviderRejected' or row['response'] is not None
+                    or type(rejection) is not dict
+                    or set(rejection) != {'reason', 'http_status', 'captured_bytes', 'captured_sha256'}
+                    or rejection['reason'] not in ('response_limit', 'http_rejected',
+                        'invalid_response_schema', 'invalid_model_response', 'model_identity_mismatch')
+                    or type(rejection['http_status']) is not int or not 100 <= rejection['http_status'] <= 599
+                    or type(rejection['captured_bytes']) is not int or not 0 <= rejection['captured_bytes'] <= MAX_RESPONSE + 1
+                    or not re.fullmatch(r'[0-9a-f]{64}', rejection['captured_sha256'])):
+                raise ValueError('invalid rejection evidence')
+        elif row['error'] == 'ProviderRejected':
+            raise ValueError('missing rejection evidence')
         if row['error'] is not None:
             if row['decision'] is not None or row['host_evaluation'] is not None:
                 raise ValueError('inconsistent failed arm')

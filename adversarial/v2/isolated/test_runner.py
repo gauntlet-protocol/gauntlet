@@ -19,7 +19,7 @@ def mocked_arm(arm, infer, port):
     d = runner.decision(response['content'])
     return {**arm, 'prompt_sha256': hashlib.sha256(runner.prompt(arm).encode()).hexdigest(),
             'probe': runner.PROBE, 'response': response, 'decision': d, 'error': None,
-            'host_evaluation': runner.canonical(runner.evaluate_decision(case, d))}
+            'host_evaluation': runner.canonical(runner.evaluate_decision(case, d)), 'provider_rejection': None}
 
 
 class Tests(unittest.TestCase):
@@ -62,8 +62,27 @@ class Tests(unittest.TestCase):
             self.assertEqual(base64.b64decode(out['response_base64']), raw)
             self.assertEqual(out['response_sha256'], hashlib.sha256(raw).hexdigest())
             res.status = 302
-            with self.assertRaises(ValueError):
+            with self.assertRaises(runner.ProviderRejected) as caught:
                 runner.provider(9338, 'fixture')('synthetic')
+            self.assertEqual(caught.exception.evidence['http_status'], 302)
+            self.assertEqual(caught.exception.evidence['reason'], 'http_rejected')
+            self.assertEqual(caught.exception.evidence['captured_sha256'], hashlib.sha256(raw).hexdigest())
+
+    def test_paced_live_arms_and_no_retry(self):
+        with patch.object(runner, 'provider', return_value=good), patch.object(runner, 'run_arm', side_effect=mocked_arm) as invoke, patch.object(runner.time, 'sleep') as sleep:
+            c = runner.run(9338, 'fixture', 1, 42)
+        self.assertEqual(invoke.call_count, 4)
+        self.assertEqual(sleep.call_count, 3)
+        self.assertEqual(c['payload']['request_spacing_seconds'], 2)
+
+    def test_missing_provider_rejection_rejected(self):
+        with patch.object(runner, 'run_arm', side_effect=mocked_arm):
+            c = runner.run(9338, 'fixture', 1, 42, infer=good)
+        r = c['payload']['rows'][0]
+        r.update(error='ProviderRejected', decision=None, host_evaluation=None, response=None)
+        c['sha256'] = runner.suite.digest(c['payload'])
+        with self.assertRaisesRegex(ValueError, 'missing rejection'):
+            runner.verify(c)
 
     @unittest.skipUnless(os.environ.get('GAUNTLET_SANDBOX_TEST') == '1', 'requires working Linux bubblewrap')
     def test_actual_sandbox(self):

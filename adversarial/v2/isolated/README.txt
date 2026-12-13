@@ -20,3 +20,9 @@ is not proof of model-server session isolation. Local verification checks
 structure, hash, scope, raw response binding and re-executes synthetic effects;
 it does not replay stochastic inference, authenticate the provider, or confer
 independent attestation. All inputs and effects are synthetic.
+
+Live requests are spaced by two seconds between arms to reduce gateway bursts.
+No arm is silently retried; HTTP rejection status, reason, byte count and digest
+of captured response bytes are recorded without storing rejected response bodies.
+A loopback gateway can proxy remote inference: local transport is not proof of
+local model execution. Previous capsules require the corresponding frozen checkout.
