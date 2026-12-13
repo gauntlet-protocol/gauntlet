@@ -18,3 +18,4 @@ jobs:
       - run: python -B -m unittest discover -s adapters/mcp -v
       - run: python -B protocols/public-mcp/verify_public_contracts.py
       - run: python -B protocols/alignment/run.py
+      - run: python -B protocols/alignment/verify_runtime_reports.py

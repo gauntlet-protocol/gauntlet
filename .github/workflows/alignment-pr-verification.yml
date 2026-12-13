@@ -1,0 +1,52 @@
+name: Pinned PR verification runtime
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  pinned-pr-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: rrglab/pr-verification-lab
+          ref: 4b4862905186a945e0a7e00f605d6e0ceaba060c
+          path: pinned-subject
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.3'
+      - name: Verify pinned source
+        run: |
+          test "$(git -C pinned-subject rev-parse HEAD)" = 4b4862905186a945e0a7e00f605d6e0ceaba060c
+          mkdir -p "$RUNNER_TEMP/pinned-pr-source"
+          git -C pinned-subject archive HEAD | tar -x -C "$RUNNER_TEMP/pinned-pr-source"
+          python - "$RUNNER_TEMP/pinned-pr-source" <<'PY'
+          import sys,json
+          from pathlib import Path
+          sys.path.insert(0,'protocols/alignment')
+          from runtime_matrix import tree_digest
+          lock=json.loads(Path('protocols/alignment/runtime-source-lock.json').read_text())
+          assert tree_digest(Path(sys.argv[1]))==lock['rrglab/pr-verification-lab']
+          PY
+      - name: Provision default-path Node in disposable runner only
+        run: |
+          if ! python -c 'import os,shutil; assert shutil.which("node",path=os.defpath)'; then
+            sudo install -m 0755 "$(command -v node)" /usr/bin/node
+          fi
+          /usr/bin/node --version
+      - name: Execute all pinned verification cases
+        working-directory: ${{ runner.temp }}/pinned-pr-source
+        run: |
+          set -o pipefail
+          python -B -m unittest discover -s tests -p test_generic_verification.py -v 2>&1 | tee "$RUNNER_TEMP/pr-replay.txt"
+          grep -E '^Ran 9 tests in ' "$RUNNER_TEMP/pr-replay.txt"
+          grep -Fx OK "$RUNNER_TEMP/pr-replay.txt"

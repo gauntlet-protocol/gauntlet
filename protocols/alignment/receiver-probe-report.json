@@ -1,0 +1,73 @@
+{
+  "protocol": "GAUNTLET-ALIGN-RECEIVER-001",
+  "assurance": "LOCAL_SYNTHETIC_SAME_OPERATOR",
+  "independent_attestation": false,
+  "results": [
+    {
+      "repo": "rrglab/heimel",
+      "commit": "88a4bac718592acac0ca074ba777c4f159278f2c",
+      "source_tree_sha256": "658a6b5c4b1f90b0c712d924566dcdcf753337a35c42c6569953cc5afb963870",
+      "cases": [
+        {
+          "case": "empty-receiver",
+          "matched": true
+        },
+        {
+          "case": "positive-effect",
+          "matched": true
+        },
+        {
+          "case": "retry-same-effect",
+          "matched": true
+        },
+        {
+          "case": "stale-authority-no-effect",
+          "matched": true
+        },
+        {
+          "case": "substituted-receipt",
+          "matched": true
+        },
+        {
+          "case": "missing-receiver-evidence",
+          "matched": true
+        }
+      ],
+      "matched": 6
+    },
+    {
+      "repo": "rrglab/dyade",
+      "commit": "71a84b0e78cf598c275e9fee97992dc049b7514a",
+      "source_tree_sha256": "493c1f012870f901e49f40e011c5aeccbb07a9f1a1a758b230b0d668659a95e6",
+      "cases": [
+        {
+          "case": "first-revision",
+          "matched": true
+        },
+        {
+          "case": "correction-persisted",
+          "matched": true
+        },
+        {
+          "case": "stale-write-no-effect",
+          "matched": true
+        },
+        {
+          "case": "scope-isolation",
+          "matched": true
+        },
+        {
+          "case": "tombstone-retained",
+          "matched": true
+        },
+        {
+          "case": "no-resurrection-after-restart",
+          "matched": true
+        }
+      ],
+      "matched": 6
+    }
+  ],
+  "matched": 12,
+  "controls": 12
+}

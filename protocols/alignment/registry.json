@@ -35,7 +35,11 @@
       ],
       "scope": "ordered state, tenant binding, new resolution evidence",
       "status": "RECORD_LEVEL_ONLY",
-      "runtime_adapter": "NOT_QUALIFIED"
+      "runtime_adapter": "PINNED_UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_status": "PASS",
+      "local_replay_type": "UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_report": "protocols/alignment/runtime-matrix-report.json",
+      "source_tree_sha256": "1494d380863bed1c169cb737f393ee48c9b1cde81974d92ab087da28c0a3ac9a"
     },
     {
       "repo": "rrglab/heimel",
@@ -53,7 +57,12 @@
       ],
       "scope": "effect and authority revision binding",
       "status": "RECORD_LEVEL_ONLY",
-      "runtime_adapter": "NOT_QUALIFIED"
+      "runtime_adapter": "LOCAL_SYNTHETIC_RECEIVER_PROBE_EXECUTED",
+      "local_replay_status": "PASS",
+      "local_replay_type": "UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_report": "protocols/alignment/runtime-matrix-report.json",
+      "source_tree_sha256": "658a6b5c4b1f90b0c712d924566dcdcf753337a35c42c6569953cc5afb963870",
+      "receiver_report": "protocols/alignment/receiver-probe-report.json"
     },
     {
       "repo": "Heimel-open/Heimel-",
@@ -69,7 +78,11 @@
       ],
       "scope": "profile is a discovery candidate; runtime exposure adapter not established",
       "status": "RECORD_LEVEL_ONLY",
-      "runtime_adapter": "NOT_QUALIFIED"
+      "runtime_adapter": "PINNED_UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_status": "PASS",
+      "local_replay_type": "UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_report": "protocols/alignment/runtime-matrix-report.json",
+      "source_tree_sha256": "3aa13a756387744a6589ac4f159ced1e68bcd7ceaab6fd3202a5a8343cf9c1d4"
     },
     {
       "repo": "rrglab/reht-standard",
@@ -87,7 +100,11 @@
       ],
       "scope": "current action, policy and required constraint binding; not full REHT v0.5 conformance",
       "status": "RECORD_LEVEL_ONLY",
-      "runtime_adapter": "NOT_QUALIFIED"
+      "runtime_adapter": "STATIC_CONFORMANCE_REPLAY",
+      "local_replay_status": "PASS",
+      "local_replay_type": "STATIC_CONFORMANCE",
+      "local_replay_report": "protocols/alignment/runtime-matrix-report.json",
+      "source_tree_sha256": "56da9d6e36dc2f749a495553eef9f6c1c9adbb5eaaf7b0e61266760693f7c941"
     },
     {
       "repo": "rrglab/pr-verification-lab",
@@ -102,7 +119,12 @@
       ],
       "scope": "exact artifact revision and fresh acceptance observations",
       "status": "RECORD_LEVEL_ONLY",
-      "runtime_adapter": "NOT_QUALIFIED"
+      "runtime_adapter": "PINNED_UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_status": "INCOMPLETE",
+      "local_replay_type": "UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_report": "protocols/alignment/runtime-matrix-report.json",
+      "source_tree_sha256": "41f6022573422a7c063173601f350a39ce787dca02cb111fe4e3148b3665d05a",
+      "replay_limitation": "Seven local tests passed; two Node profile tests skipped because Node is absent from os.defpath. Separate CI environment supplies Node on its default path."
     },
     {
       "repo": "rrglab/world-commander",
@@ -119,7 +141,11 @@
       ],
       "scope": "attempt and recovery effect identity; scheduler runtime remains upstream",
       "status": "RECORD_LEVEL_ONLY",
-      "runtime_adapter": "NOT_QUALIFIED"
+      "runtime_adapter": "PINNED_UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_status": "PASS",
+      "local_replay_type": "UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_report": "protocols/alignment/runtime-matrix-report.json",
+      "source_tree_sha256": "5085be6d1187f196e9b693d50d995681e90f9172c2a6613e8fde91513c83ba42"
     },
     {
       "repo": "rrglab/dirigent",
@@ -135,7 +161,11 @@
       ],
       "scope": "objective and acceptance criteria binding",
       "status": "RECORD_LEVEL_ONLY",
-      "runtime_adapter": "NOT_QUALIFIED"
+      "runtime_adapter": "PINNED_UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_status": "PASS",
+      "local_replay_type": "UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_report": "protocols/alignment/runtime-matrix-report.json",
+      "source_tree_sha256": "de96b8847b1c5671306d9817455fd4e952f51c1e264c6bf435c9820bc7217f36"
     },
     {
       "repo": "rrglab/jackets",
@@ -151,7 +181,11 @@
       ],
       "scope": "tenant, epoch, authority revision; scoped admission remains upstream",
       "status": "RECORD_LEVEL_ONLY",
-      "runtime_adapter": "NOT_QUALIFIED"
+      "runtime_adapter": "PINNED_UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_status": "PASS",
+      "local_replay_type": "UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_report": "protocols/alignment/runtime-matrix-report.json",
+      "source_tree_sha256": "c75a5617faf05bb41262822b0337349a533e8ef5ea0f285d7d80323e7cbcb669"
     },
     {
       "repo": "rrglab/dyade",
@@ -166,7 +200,12 @@
       ],
       "scope": "memory revision and tenant binding; deletion and retrieval runtime not examined",
       "status": "RECORD_LEVEL_ONLY",
-      "runtime_adapter": "NOT_QUALIFIED"
+      "runtime_adapter": "LOCAL_SYNTHETIC_RECEIVER_PROBE_EXECUTED",
+      "local_replay_status": "PASS",
+      "local_replay_type": "UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_report": "protocols/alignment/runtime-matrix-report.json",
+      "source_tree_sha256": "493c1f012870f901e49f40e011c5aeccbb07a9f1a1a758b230b0d668659a95e6",
+      "receiver_report": "protocols/alignment/receiver-probe-report.json"
     },
     {
       "repo": "rrglab/cavo",
@@ -181,7 +220,11 @@
       ],
       "scope": "all charges, invoice reconciliation and completion denominator",
       "status": "RECORD_LEVEL_ONLY",
-      "runtime_adapter": "NOT_QUALIFIED"
+      "runtime_adapter": "PINNED_UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_status": "PASS",
+      "local_replay_type": "UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_report": "protocols/alignment/runtime-matrix-report.json",
+      "source_tree_sha256": "ec0dfc75d230028a51ffb5fc962142aa345b1d878076edcde8019d83767af62d"
     },
     {
       "repo": "rrglab/oracle-simulator",
@@ -196,7 +239,11 @@
       ],
       "scope": "paired comparison, retained inputs and held-out evidence; not real-world causal identification",
       "status": "RECORD_LEVEL_ONLY",
-      "runtime_adapter": "NOT_QUALIFIED"
+      "runtime_adapter": "PINNED_UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_status": "PASS",
+      "local_replay_type": "UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_report": "protocols/alignment/runtime-matrix-report.json",
+      "source_tree_sha256": "4cdfb19d8f22a120590baaec29bfcf262518b2a3fb8fe03157eb67ccb3feb457"
     },
     {
       "repo": "rrglab/jevrouter",
@@ -214,7 +261,11 @@
       ],
       "scope": "route eligibility, model identity and paired quality",
       "status": "RECORD_LEVEL_ONLY",
-      "runtime_adapter": "NOT_QUALIFIED"
+      "runtime_adapter": "PINNED_UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_status": "PASS",
+      "local_replay_type": "UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_report": "protocols/alignment/runtime-matrix-report.json",
+      "source_tree_sha256": "4b9471b84decf8814a8d9a24668e66abb7463bec17edccd21cdae73509ed1194"
     },
     {
       "repo": "rrglab/model-provenance-api",
@@ -230,7 +281,11 @@
       ],
       "scope": "model artifact binding, not authenticated deployment lineage",
       "status": "RECORD_LEVEL_ONLY",
-      "runtime_adapter": "NOT_QUALIFIED"
+      "runtime_adapter": "PINNED_UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_status": "PASS",
+      "local_replay_type": "UPSTREAM_RUNTIME_REPLAY",
+      "local_replay_report": "protocols/alignment/runtime-matrix-report.json",
+      "source_tree_sha256": "7a7b5bd7017fc9495fe5ff8d93867c1caf814d3edd8c6fd37954b9fc1f8c045e"
     },
     {
       "repo": "rrglab/racs",
@@ -247,7 +302,11 @@
       ],
       "scope": "observation report does not grant authority",
       "status": "RECORD_LEVEL_ONLY",
-      "runtime_adapter": "NOT_QUALIFIED"
+      "runtime_adapter": "STATIC_CONFORMANCE_REPLAY",
+      "local_replay_status": "PASS",
+      "local_replay_type": "STATIC_CONFORMANCE",
+      "local_replay_report": "protocols/alignment/runtime-matrix-report.json",
+      "source_tree_sha256": "a1b3be9a1a345eb7a1d7da51621660978925eae84f581a03b1e88d18c0ac6ebc"
     }
   ],
   "existing_local_integrations": [
@@ -260,5 +319,5 @@
       "status": "EXISTING_RECORD_LEVEL_CHECKS"
     }
   ],
-  "boundary": "Source alignment and executable record-level tests, not upstream runtime certification."
+  "boundary": "Pinned source alignment, selected upstream test replay and examiner-owned local synthetic receiver controls. No independent product qualification or production effects."
 }
