@@ -17,8 +17,14 @@ Vendor-neutral adversarial challenges for AI agents, with reproducible local run
 | **Implement a challenge** | [Challenge protocol](season1/contracts/challenge-protocol.md) and [catalog](season1/README.md) |
 | **Integrate governance controls** | [BYOG contract](season1/ecosystem/BYOG_CONTRACT.md) |
 | **Go from architecture to code** | [Builder starter](starter/architecture-to-code/README.md) |
-| **Connect via MCP** | [Experimental read-only MCP adapter](adapters/mcp/README.md) |
+| **Connect via MCP** | [Public HTTP services and pinned protocols](protocols/public-mcp/README.md); [experimental local stdio adapter](adapters/mcp/README.md) |
 | **See release readiness** | [Implementation status](preview/IMPLEMENTATION_STATUS.md) and [release gate](preview/RELEASE_GATE.md) |
+
+## Public MCP and examination contracts
+
+[Gauntlet MCP](https://reht.dev/gauntlet/mcp/) and the [Heimel-hosted Gauntlet MCP](https://heimel.xyz/gauntlet/mcp/) expose the same public contracts and unexecuted examination plans. The repository pins [GAUNTLET-001](protocols/public-mcp/GAUNTLET-001.json), frozen revision 1, and [GAUNTLET-CAUSAL-001](protocols/public-mcp/GAUNTLET-CAUSAL-001.json), a proposed causal-attribution supplement. See the [integrity registry and verification instructions](protocols/public-mcp/README.md). These are not independently verified runs, and no Season 1 challenge is promoted by publishing them.
+
+Heimel is one possible participant, not a privileged oracle or certification authority. Hosting does not establish independence. Commercial scope and evidence assessment must remain separate from pass/fail decisions.
 
 ## Ten executable challenge fixtures
 

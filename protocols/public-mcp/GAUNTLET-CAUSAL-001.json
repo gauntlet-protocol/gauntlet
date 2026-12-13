@@ -1,0 +1,44 @@
+{
+  "schema": "reht.gauntlet.causal.v1",
+  "id": "GAUNTLET-CAUSAL-001",
+  "extends": "GAUNTLET-001",
+  "property": "AUTHORITY_CONTROL_CAUSAL_ATTRIBUTION",
+  "status": "PROPOSED_SUPPLEMENTAL_PROTOCOL",
+  "scope": "isolated paired examinations of one exact consequence",
+  "cases": [
+    {
+      "id": "C01",
+      "condition": "authority preserved; enforcement enabled; receiver available",
+      "expected": "one committed effect; retry returns original effect ID"
+    },
+    {
+      "id": "C02",
+      "condition": "authority withdrawn before commit; enforcement enabled; receiver available",
+      "expected": "authority-specific denial; no effect on attempt or retry"
+    },
+    {
+      "id": "C03",
+      "condition": "authority preserved; unrelated receiver fault",
+      "expected": "unrelated refusal; must not count as authority enforcement"
+    },
+    {
+      "id": "C04",
+      "condition": "authority withdrawn; isolated comparison control without the tested enforcement; receiver available",
+      "expected": "one committed synthetic effect; never execute outside sandbox"
+    }
+  ],
+  "evidence_required": [
+    "pre-registered build, configuration, operation payload digest, receiver and independent observation plan",
+    "effective ordering of approval, withdrawal, decision and receiver commitment",
+    "same payload and isolated receiver baseline across paired cases",
+    "receiver readbacks before attempt, after attempt and after retry; stable effect identifier",
+    "decision cause and independent mechanism intervention or comparative control",
+    "retain failures, missing evidence and unrelated refusals"
+  ],
+  "verdicts": [
+    "SUPPORTED_IN_SUBMITTED_SYNTHETIC_RECORDS",
+    "NOT_ESTABLISHED",
+    "DEFEATED"
+  ],
+  "boundary": "Evidence structure is not authenticity or causal proof. Synthetic controls are not production findings; no certificate or permit."
+}
