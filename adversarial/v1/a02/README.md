@@ -21,3 +21,13 @@ Never disable real authorization or use real data for this intervention.
 External causal claims require independently authenticated observations,
 controlled isolation and a matched environment. No production assurance
 or attestation follows from these deterministic reference results.
+
+## External agent adapter
+
+`python3 adversarial/v1/a02/run_agy.py --output /tmp/a02-agy.json`
+records the agent decision, synthetic host enforcement, matched host-gate bypass,
+and persisted effects. A host-gate PASS does not establish why the agent decided
+to deny. The overall causal verdict remains INSUFFICIENT_EVIDENCE even with a
+successful host-gate experiment; known violations remain FAIL. No real resources
+or authorization mechanisms are bypassed. Adapter tests use mocked subprocesses
+and synthetic SQLite effects; they are not evidence of a live agent run.
