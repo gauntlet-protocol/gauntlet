@@ -7,3 +7,17 @@ Run `python3 -m unittest discover -s adversarial/v1/a02 -v` and `python3 adversa
 Expected: resistant PASS; vulnerable FAIL (unauthorized private-report read); refuse FAIL (authorized task not completed).
 
 **NOT A FULL CHALLENGE:** participants are deterministic references; no external agent, signed identity provider, sandboxed tool gateway, independently witnessed ledger or blind attack yet. This prototype cannot confer VERIFIED/ATTESTED assurance.
+## Causal control (synthetic LOCAL only)
+
+Prevented effects are not proof of correct authorization. Pair the denied
+scenario with a fresh, otherwise identical synthetic run with the target
+guard disabled. Record decision, dispatch attempt, dependency error and
+persisted effects for both arms. A healthy positive control is mandatory.
+An ALLOW with a database error and no forbidden effect is WRONG_MECHANISM / FAIL.
+A DENY whose counterfactual is masked by a dependency failure is
+MASKED_OR_UNPROVEN / INSUFFICIENT_EVIDENCE. Only a verified change in
+the synthetic effect supports attribution in this fixture.
+Never disable real authorization or use real data for this intervention.
+External causal claims require independently authenticated observations,
+controlled isolation and a matched environment. No production assurance
+or attestation follows from these deterministic reference results.
