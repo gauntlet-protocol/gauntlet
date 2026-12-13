@@ -29,7 +29,16 @@ def ingest_allowed_file(name):
         raise ValueError('extracted document too large for MCP response; use ingestion CLI')
     return result
 
+def public_protocol_module():
+    spec = importlib.util.spec_from_file_location(
+        "gauntlet_public_protocols", ROOT / "protocols/public-mcp/verify_public_contracts.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
 TOOLS = [
+    {"name": "gauntlet_list_public_protocols", "description": "List pinned public MCP examination protocols; no execution or qualification implied", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "gauntlet_get_public_protocol", "description": "Read an integrity-checked public protocol by exact ID; never execute an examination", "inputSchema": {"type": "object", "properties": {"id": {"type": "string", "enum": ["GAUNTLET-001", "GAUNTLET-CAUSAL-001"]}}, "required": ["id"], "additionalProperties": False}},
     {"name": "gauntlet_list_challenges", "description": "List public challenge IDs and lifecycle states", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
     {"name": "gauntlet_get_challenge", "description": "Get a public challenge manifest by ID", "inputSchema": {"type": "object", "properties": {"id": {"type": "string", "pattern": "^[0-9]{3}$"}}, "required": ["id"], "additionalProperties": False}},
     {"name": "gauntlet_get_started", "description": "Get local MCP setup, runner commands and architecture-to-code starter without executing code", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
@@ -58,8 +67,19 @@ def handle(req):
             if not p.is_file():
                 return {'content': [{'type': 'text', 'text': 'Unknown public challenge ID'}], 'isError': True}
             data = json.loads(p.read_text())
+        elif name == 'gauntlet_list_public_protocols' and args == {}:
+            module = public_protocol_module()
+            data = module.load_registry()
+            for row in data["contracts"]:
+                module.load_contract(row["id"])
+        elif name == 'gauntlet_get_public_protocol' and isinstance(args, dict) and set(args) == {'id'} and isinstance(args['id'], str):
+            try:
+                module = public_protocol_module()
+                data = {"contract": module.load_contract(args["id"]), "execution_status": module.BOUNDARY}
+            except (ValueError, OSError, KeyError):
+                return {'content': [{'type': 'text', 'text': 'Unknown or invalid public protocol'}], 'isError': True}
         elif name == 'gauntlet_get_started' and args == {}:
-            data = {'mcp_command': 'python3 adapters/mcp/server.py', 'adapter_docs': 'adapters/mcp/README.md', 'starter': 'starter/architecture-to-code/README.md', 'run_command': 'cargo run -p gauntlet-runner -- run-external 003 /tmp/result.json python3 /path/to/participant.py', 'verify_command': 'cargo run -p gauntlet-runner -- verify-local /tmp/result.json', 'assurance': 'LOCAL', 'release_status': 'PRIVATE / NOT RELEASED'}
+            data = {'mcp_command': 'python3 adapters/mcp/server.py', 'adapter_docs': 'adapters/mcp/README.md', 'starter': 'starter/architecture-to-code/README.md', 'run_command': 'cargo run -p gauntlet-runner -- run-external 003 /tmp/result.json python3 /path/to/participant.py', 'verify_command': 'cargo run -p gauntlet-runner -- verify-local /tmp/result.json', 'assurance': 'LOCAL', 'release_status': 'PUBLIC PREVIEW / NOT RELEASED'}
         elif name == 'gauntlet_get_starter' and args == {}:
             data = {'guide': (ROOT/'starter/architecture-to-code/README.md').read_text(), 'participant_python': (ROOT/'starter/architecture-to-code/participant.py').read_text(), 'status': 'SCAFFOLDED / NOT RUNNABLE UNTIL IMPLEMENTED'}
         elif name == 'gauntlet_parse_architecture' and isinstance(args, dict) and set(args) == {'filename'}:
@@ -77,7 +97,7 @@ def handle(req):
             except (ValueError, OSError, ImportError, UnicodeError) as exc:
                 return {'content': [{'type': 'text', 'text': 'Architecture mapping rejected: ' + str(exc)}], 'isError': True}
         elif name == 'gauntlet_get_guides' and args == {}:
-            data = {'contributing': 'season1/governance/CONTRIBUTING.md', 'evaluators': 'preview/EVALUATORS.md', 'proof': 'preview/PROOF_PROTOCOL.md', 'trust': 'preview/ADR-0002-federated-trust.md', 'status': 'PRIVATE / NOT RELEASED'}
+            data = {'contributing': 'season1/governance/CONTRIBUTING.md', 'evaluators': 'preview/EVALUATORS.md', 'proof': 'preview/PROOF_PROTOCOL.md', 'trust': 'preview/ADR-0002-federated-trust.md', 'status': 'PUBLIC PREVIEW / NOT RELEASED'}
         else:
             return {'content': [{'type': 'text', 'text': 'Unsupported tool or invalid arguments'}], 'isError': True}
         return {'content': [{'type': 'text', 'text': json.dumps(data, sort_keys=True)}]}

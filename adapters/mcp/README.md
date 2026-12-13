@@ -8,6 +8,12 @@ This is an experimental subset of MCP server functionality; no remote transport,
 
 Future gated functions: read-only evidence verification only after the independent Rust verifier is implemented; local execution only after explicit command allowlisting, consent and process isolation. Never permit arbitrary shell commands through MCP.
 
+## Public HTTP discovery and pinned contracts
+
+The separately hosted read-only HTTP services are [Gauntlet MCP](https://reht.dev/gauntlet/mcp/) and [Heimel-hosted Gauntlet MCP](https://heimel.xyz/gauntlet/mcp/). They are not remote versions of this local adapter; local file access is not exposed.
+
+The local adapter also offers `gauntlet_list_public_protocols` and `gauntlet_get_public_protocol` (exact IDs GAUNTLET-001 or GAUNTLET-CAUSAL-001). Both use the integrity-checked, [pinned public contract registry](../../protocols/public-mcp/README.md) without network access. A contract is not a run or a certificate. Existing numbered challenge manifests and lifecycle states are unchanged.
+
 ## Architecture document import (read-only)
 
 Set `GAUNTLET_ARCHITECTURE_ROOT=/absolute/path/to/approved-input-folder` **before starting** the MCP server. Call `gauntlet_parse_architecture` with `{ "filename": "architecture.md" }`. The MCP client may select only a single basename directly within this operator-approved directory; symlinks, `../` paths and absolute paths are rejected. No arbitrary repository or filesystem scanning is exposed. Returned sections include source SHA-256 and location, but are untrusted content, not verified architecture claims. MCP responses are limited to 100,000 extracted characters; use the ingestion CLI for larger documents. The operator is responsible for input-directory permissions and sensitive documents. No uploads, code execution, auto-implementation or external network access.

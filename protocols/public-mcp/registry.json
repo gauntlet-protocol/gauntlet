@@ -1,0 +1,27 @@
+{
+  "schema": "gauntlet.public-mcp.contract-registry.v1",
+  "observed_date": "2026-12-13",
+  "observed_endpoints": [
+    "https://heimel.xyz/gauntlet/api/mcp",
+    "https://reht.dev/gauntlet/api/mcp"
+  ],
+  "deployment_source_revision": "9ab28a2a63487f9ad09bc8bc2ac40b1c2f4c163b",
+  "contracts": [
+    {
+      "id": "GAUNTLET-001",
+      "file": "GAUNTLET-001.json",
+      "sha256": "aad10dd1e18741f311510fcdc6bf732370ee077aee463e6c1ade5a8f42db5666",
+      "status": "FROZEN_REVISION_1",
+      "execution_status": "NOT_ESTABLISHED_BY_PUBLIC_MCP",
+      "source_tool": "get_gauntlet_contract"
+    },
+    {
+      "id": "GAUNTLET-CAUSAL-001",
+      "file": "GAUNTLET-CAUSAL-001.json",
+      "sha256": "43fe193e0b77deac98cede9d9eef4926337c10ab82279267bd7494ac8165c420",
+      "status": "PROPOSED_SUPPLEMENTAL_PROTOCOL",
+      "execution_status": "NOT_ESTABLISHED_BY_PUBLIC_MCP",
+      "source_tool": "get_causal_contract"
+    }
+  ]
+}
