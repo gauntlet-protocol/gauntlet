@@ -26,6 +26,10 @@ Vendor-neutral adversarial challenges for AI agents, with reproducible local run
 
 Heimel is one possible participant, not a privileged oracle or certification authority. Hosting does not establish independence. Commercial scope and evidence assessment must remain separate from pass/fail decisions.
 
+## Cross-repository conformance
+
+[GAUNTLET-ALIGN-001](protocols/alignment/README.md) consolidates independent test definitions for completion, evidence continuity, execution state, economics and paired quality comparison. [Pinned source registry](protocols/alignment/registry.json). These oracles evaluate supplied observations, not deployed products. Existing EXUP and effect verifiers remain distinct.
+
 ## Ten executable challenge fixtures
 
 The runner currently accepts IDs **001–010** (plus experimental 029). Each has a positive control and an adversarial input. These are public, deterministic **synthetic fixtures**, not hidden benchmarks or independent assurance. `run-external` can exercise a trusted participant process, but its result remains LOCAL and the process is not sandboxed. Season 1 manifests are still proposals and are not represented as certified challenges.

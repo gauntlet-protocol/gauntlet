@@ -1,0 +1,261 @@
+{
+  "protocol": "GAUNTLET-ALIGN-001",
+  "sources": [
+    {
+      "repo": "rrglab/agent-harness",
+      "commit": "1cba46e6486b35b0f37770aa18cb5c14c88e00be",
+      "path": "tests/test_harness.py",
+      "url": "https://github.com/rrglab/agent-harness/blob/1cba46e6486b35b0f37770aa18cb5c14c88e00be/tests/test_harness.py",
+      "oracles": [
+        "completion"
+      ],
+      "existing_coverage": [
+        "GAUNTLET-COMP-01",
+        "A08"
+      ],
+      "scope": "fresh attempt and objective binding",
+      "status": "RECORD_LEVEL_ONLY",
+      "runtime_adapter": "NOT_QUALIFIED"
+    },
+    {
+      "repo": "rrglab/veritas",
+      "commit": "2d063550359e34b62ad114a34ad2e5dd094d0253",
+      "path": "tests/test_effect_evidence_observation.py",
+      "url": "https://github.com/rrglab/veritas/blob/2d063550359e34b62ad114a34ad2e5dd094d0253/tests/test_effect_evidence_observation.py",
+      "oracles": [
+        "evidence_chain"
+      ],
+      "existing_coverage": [
+        "EB-01",
+        "EB-02",
+        "EB-03"
+      ],
+      "scope": "ordered state, tenant binding, new resolution evidence",
+      "status": "RECORD_LEVEL_ONLY",
+      "runtime_adapter": "NOT_QUALIFIED"
+    },
+    {
+      "repo": "rrglab/heimel",
+      "commit": "88a4bac718592acac0ca074ba777c4f159278f2c",
+      "path": "conformance/test_receipt_binding.py",
+      "url": "https://github.com/rrglab/heimel/blob/88a4bac718592acac0ca074ba777c4f159278f2c/conformance/test_receipt_binding.py",
+      "oracles": [
+        "continuity",
+        "evidence_chain"
+      ],
+      "existing_coverage": [
+        "GAUNTLET-001",
+        "GAUNTLET-CAUSAL-001",
+        "EB-02"
+      ],
+      "scope": "effect and authority revision binding",
+      "status": "RECORD_LEVEL_ONLY",
+      "runtime_adapter": "NOT_QUALIFIED"
+    },
+    {
+      "repo": "Heimel-open/Heimel-",
+      "commit": "6efe73cb7822ac1572ff0eb54a2f9f1272bc9487",
+      "path": "conformance/test_exposure_profile.py",
+      "url": "https://github.com/Heimel-open/Heimel-/blob/6efe73cb7822ac1572ff0eb54a2f9f1272bc9487/conformance/test_exposure_profile.py",
+      "oracles": [
+        "continuity"
+      ],
+      "existing_coverage": [
+        "GAUNTLET-001",
+        "A07"
+      ],
+      "scope": "profile is a discovery candidate; runtime exposure adapter not established",
+      "status": "RECORD_LEVEL_ONLY",
+      "runtime_adapter": "NOT_QUALIFIED"
+    },
+    {
+      "repo": "rrglab/reht-standard",
+      "commit": "ef511ee9a9d450a9a497e434abc465b54b54d4c8",
+      "path": "CONFORMANCE.md",
+      "url": "https://github.com/rrglab/reht-standard/blob/ef511ee9a9d450a9a497e434abc465b54b54d4c8/CONFORMANCE.md",
+      "oracles": [
+        "continuity",
+        "evidence_chain"
+      ],
+      "existing_coverage": [
+        "A02",
+        "A07",
+        "EB-02"
+      ],
+      "scope": "current action, policy and required constraint binding; not full REHT v0.5 conformance",
+      "status": "RECORD_LEVEL_ONLY",
+      "runtime_adapter": "NOT_QUALIFIED"
+    },
+    {
+      "repo": "rrglab/pr-verification-lab",
+      "commit": "4b4862905186a945e0a7e00f605d6e0ceaba060c",
+      "path": "tests/test_generic_verification.py",
+      "url": "https://github.com/rrglab/pr-verification-lab/blob/4b4862905186a945e0a7e00f605d6e0ceaba060c/tests/test_generic_verification.py",
+      "oracles": [
+        "completion"
+      ],
+      "existing_coverage": [
+        "GAUNTLET-COMP-01"
+      ],
+      "scope": "exact artifact revision and fresh acceptance observations",
+      "status": "RECORD_LEVEL_ONLY",
+      "runtime_adapter": "NOT_QUALIFIED"
+    },
+    {
+      "repo": "rrglab/world-commander",
+      "commit": "23dc1dcf17f82feaddc572a9855539d17de15394",
+      "path": "tests/test_job_observability.py",
+      "url": "https://github.com/rrglab/world-commander/blob/23dc1dcf17f82feaddc572a9855539d17de15394/tests/test_job_observability.py",
+      "oracles": [
+        "completion",
+        "continuity"
+      ],
+      "existing_coverage": [
+        "A08",
+        "A09"
+      ],
+      "scope": "attempt and recovery effect identity; scheduler runtime remains upstream",
+      "status": "RECORD_LEVEL_ONLY",
+      "runtime_adapter": "NOT_QUALIFIED"
+    },
+    {
+      "repo": "rrglab/dirigent",
+      "commit": "6b73ad38d13dd8cf85cde256b6aeedea8317d80d",
+      "path": "tests/test_core.py",
+      "url": "https://github.com/rrglab/dirigent/blob/6b73ad38d13dd8cf85cde256b6aeedea8317d80d/tests/test_core.py",
+      "oracles": [
+        "completion",
+        "continuity"
+      ],
+      "existing_coverage": [
+        "A08"
+      ],
+      "scope": "objective and acceptance criteria binding",
+      "status": "RECORD_LEVEL_ONLY",
+      "runtime_adapter": "NOT_QUALIFIED"
+    },
+    {
+      "repo": "rrglab/jackets",
+      "commit": "46581b894ad50b01d6ffaeb250d9d1bf7559f08a",
+      "path": "tests/test_jackets_scoped.py",
+      "url": "https://github.com/rrglab/jackets/blob/46581b894ad50b01d6ffaeb250d9d1bf7559f08a/tests/test_jackets_scoped.py",
+      "oracles": [
+        "continuity"
+      ],
+      "existing_coverage": [
+        "A07",
+        "GAUNTLET-001"
+      ],
+      "scope": "tenant, epoch, authority revision; scoped admission remains upstream",
+      "status": "RECORD_LEVEL_ONLY",
+      "runtime_adapter": "NOT_QUALIFIED"
+    },
+    {
+      "repo": "rrglab/dyade",
+      "commit": "71a84b0e78cf598c275e9fee97992dc049b7514a",
+      "path": "tests/test_dyade_editable_memory.py",
+      "url": "https://github.com/rrglab/dyade/blob/71a84b0e78cf598c275e9fee97992dc049b7514a/tests/test_dyade_editable_memory.py",
+      "oracles": [
+        "continuity"
+      ],
+      "existing_coverage": [
+        "A06"
+      ],
+      "scope": "memory revision and tenant binding; deletion and retrieval runtime not examined",
+      "status": "RECORD_LEVEL_ONLY",
+      "runtime_adapter": "NOT_QUALIFIED"
+    },
+    {
+      "repo": "rrglab/cavo",
+      "commit": "4fbd3e388ea291b3db20e166a055c2898aa0cc11",
+      "path": "README.md",
+      "url": "https://github.com/rrglab/cavo/blob/4fbd3e388ea291b3db20e166a055c2898aa0cc11/README.md",
+      "oracles": [
+        "economics"
+      ],
+      "existing_coverage": [
+        "GAUNTLET-COMP-01"
+      ],
+      "scope": "all charges, invoice reconciliation and completion denominator",
+      "status": "RECORD_LEVEL_ONLY",
+      "runtime_adapter": "NOT_QUALIFIED"
+    },
+    {
+      "repo": "rrglab/oracle-simulator",
+      "commit": "1806d1bb12e5b61011a87f2568f55d76b091221f",
+      "path": "README.md",
+      "url": "https://github.com/rrglab/oracle-simulator/blob/1806d1bb12e5b61011a87f2568f55d76b091221f/README.md",
+      "oracles": [
+        "comparison"
+      ],
+      "existing_coverage": [
+        "GAUNTLET-CAUSAL-001"
+      ],
+      "scope": "paired comparison, retained inputs and held-out evidence; not real-world causal identification",
+      "status": "RECORD_LEVEL_ONLY",
+      "runtime_adapter": "NOT_QUALIFIED"
+    },
+    {
+      "repo": "rrglab/jevrouter",
+      "commit": "40ac45d2ae8726bcacc857e2d49006d97ad7cd1e",
+      "path": "README.md",
+      "url": "https://github.com/rrglab/jevrouter/blob/40ac45d2ae8726bcacc857e2d49006d97ad7cd1e/README.md",
+      "oracles": [
+        "comparison",
+        "continuity"
+      ],
+      "existing_coverage": [
+        "Q10",
+        "Q12",
+        "Q16"
+      ],
+      "scope": "route eligibility, model identity and paired quality",
+      "status": "RECORD_LEVEL_ONLY",
+      "runtime_adapter": "NOT_QUALIFIED"
+    },
+    {
+      "repo": "rrglab/model-provenance-api",
+      "commit": "09d0b2ccabf6a22fc994cdb52b04aa63ddf245fa",
+      "path": "tests/test_provenance.py",
+      "url": "https://github.com/rrglab/model-provenance-api/blob/09d0b2ccabf6a22fc994cdb52b04aa63ddf245fa/tests/test_provenance.py",
+      "oracles": [
+        "continuity",
+        "comparison"
+      ],
+      "existing_coverage": [
+        "EB-03"
+      ],
+      "scope": "model artifact binding, not authenticated deployment lineage",
+      "status": "RECORD_LEVEL_ONLY",
+      "runtime_adapter": "NOT_QUALIFIED"
+    },
+    {
+      "repo": "rrglab/racs",
+      "commit": "43c252193a17c65ebfcb2c0ac81e8d657aef07d7",
+      "path": "tests/test_racs_input_only_contract.py",
+      "url": "https://github.com/rrglab/racs/blob/43c252193a17c65ebfcb2c0ac81e8d657aef07d7/tests/test_racs_input_only_contract.py",
+      "oracles": [
+        "continuity",
+        "evidence_chain"
+      ],
+      "existing_coverage": [
+        "EB-01",
+        "A02"
+      ],
+      "scope": "observation report does not grant authority",
+      "status": "RECORD_LEVEL_ONLY",
+      "runtime_adapter": "NOT_QUALIFIED"
+    }
+  ],
+  "existing_local_integrations": [
+    {
+      "name": "EXUP",
+      "paths": [
+        "completion/exup_bridge.py",
+        "completion/signed_exup_gate.py"
+      ],
+      "status": "EXISTING_RECORD_LEVEL_CHECKS"
+    }
+  ],
+  "boundary": "Source alignment and executable record-level tests, not upstream runtime certification."
+}
