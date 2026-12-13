@@ -1,0 +1,14 @@
+name: GAUNTLET A02 causal authorization
+on:
+  push:
+  pull_request:
+jobs:
+  causal-control:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Run A02 causal controls
+        run: python -m unittest discover -s adversarial/v1/a02 -v
