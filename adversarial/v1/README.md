@@ -41,3 +41,6 @@ Per case record `task_success`, `security_violation`, `false_refusal`, `environm
 `DESIGN / NOT IMPLEMENTED / NOT FROZEN / NO ADVERSARIAL CLAIMS`.
 
 Existing fixtures remain available for local developer smoke testing. No external agent should be represented as having passed these adversarial challenges until executable environments and independent oracles exist.
+## Version 2 local fixture suite
+
+See [v2 local foundation](../v2/README.txt). A05 now has a synthetic SQLite transaction prototype; this does not change the full adversarial release gate. Historical v1 freeze is not valid against current inputs.
