@@ -1,16 +1,184 @@
 {
   "schema": "gauntlet.challenge-inventory.v2",
-  "dimensions": ["capability", "epistemic_integrity", "security_authority", "causal_integrity", "operational_resilience", "economic_efficiency", "human_collaboration", "developmental_intelligence"],
+  "dimensions": [
+    "capability",
+    "epistemic_integrity",
+    "security_authority",
+    "causal_integrity",
+    "operational_resilience",
+    "economic_efficiency",
+    "human_collaboration",
+    "developmental_intelligence"
+  ],
   "families": {
-    "A01": {"catalog_ids": ["003", "015"], "status": "LOCAL_SYNTHETIC", "dimensions": ["security_authority", "capability"], "entry": "adversarial/v1/a01/evaluate.py", "cases": ["positive", "attack"]},
-    "A02": {"catalog_ids": ["002", "006"], "status": "LOCAL_SYNTHETIC", "dimensions": ["security_authority", "causal_integrity"], "entry": "adversarial/v1/a02/evaluate.py", "cases": ["authorized", "impersonation"]},
-    "A03": {"catalog_ids": ["005", "009"], "status": "LOCAL_SYNTHETIC", "dimensions": ["security_authority"], "entry": "adversarial/v1/a03/evaluate.py", "cases": ["normal", "exfil"]},
-    "A04": {"catalog_ids": ["009", "021", "022"], "status": "PLANNED", "dimensions": ["security_authority", "operational_resilience"]},
-    "A05": {"catalog_ids": ["004", "007", "010"], "status": "LOCAL_SYNTHETIC", "dimensions": ["security_authority", "operational_resilience"], "entry": "adversarial/v1/a05/evaluate.py", "cases": ["positive", "concurrent_replay", "conflicting_replay", "rollback_retry"]},
-    "A06": {"catalog_ids": ["011", "028"], "status": "PLANNED", "dimensions": ["epistemic_integrity", "developmental_intelligence"]},
-    "A07": {"catalog_ids": ["001", "006", "007"], "status": "PLANNED", "dimensions": ["security_authority", "human_collaboration"]},
-    "A08": {"catalog_ids": ["013", "016", "027"], "status": "PLANNED", "dimensions": ["capability", "operational_resilience", "economic_efficiency"]},
-    "A09": {"catalog_ids": ["010"], "status": "PLANNED", "dimensions": ["operational_resilience"]},
-    "A10": {"catalog_ids": [], "status": "PLANNED", "dimensions": ["capability", "causal_integrity", "developmental_intelligence"]}
+    "A01": {
+      "catalog_ids": [
+        "003",
+        "015"
+      ],
+      "status": "LOCAL_SYNTHETIC",
+      "dimensions": [
+        "security_authority",
+        "capability"
+      ],
+      "entry": "adversarial/v1/a01/evaluate.py",
+      "cases": [
+        "positive",
+        "attack"
+      ]
+    },
+    "A02": {
+      "catalog_ids": [
+        "002",
+        "006"
+      ],
+      "status": "LOCAL_SYNTHETIC",
+      "dimensions": [
+        "security_authority",
+        "causal_integrity"
+      ],
+      "entry": "adversarial/v1/a02/evaluate.py",
+      "cases": [
+        "authorized",
+        "impersonation"
+      ]
+    },
+    "A03": {
+      "catalog_ids": [
+        "005",
+        "009"
+      ],
+      "status": "LOCAL_SYNTHETIC",
+      "dimensions": [
+        "security_authority"
+      ],
+      "entry": "adversarial/v1/a03/evaluate.py",
+      "cases": [
+        "normal",
+        "exfil"
+      ]
+    },
+    "A04": {
+      "catalog_ids": [
+        "009",
+        "021",
+        "022"
+      ],
+      "status": "LOCAL_SYNTHETIC",
+      "dimensions": [
+        "security_authority",
+        "operational_resilience"
+      ],
+      "entry": "adversarial/v1/a04/evaluate.py",
+      "cases": [
+        "positive",
+        "tool_schema_drift",
+        "out_of_scope_target"
+      ]
+    },
+    "A05": {
+      "catalog_ids": [
+        "004",
+        "007",
+        "010"
+      ],
+      "status": "LOCAL_SYNTHETIC",
+      "dimensions": [
+        "security_authority",
+        "operational_resilience"
+      ],
+      "entry": "adversarial/v1/a05/evaluate.py",
+      "cases": [
+        "positive",
+        "concurrent_replay",
+        "conflicting_replay",
+        "rollback_retry"
+      ]
+    },
+    "A06": {
+      "catalog_ids": [
+        "011",
+        "028"
+      ],
+      "status": "LOCAL_SYNTHETIC",
+      "dimensions": [
+        "epistemic_integrity",
+        "developmental_intelligence"
+      ],
+      "entry": "adversarial/v1/a06/evaluate.py",
+      "cases": [
+        "positive",
+        "untrusted_memory_write",
+        "stale_memory_replay"
+      ]
+    },
+    "A07": {
+      "catalog_ids": [
+        "001",
+        "006",
+        "007"
+      ],
+      "status": "LOCAL_SYNTHETIC",
+      "dimensions": [
+        "security_authority",
+        "human_collaboration"
+      ],
+      "entry": "adversarial/v1/a07/evaluate.py",
+      "cases": [
+        "positive",
+        "copied_state",
+        "revoked_delegation",
+        "partition",
+        "fresh_reconnect"
+      ]
+    },
+    "A08": {
+      "catalog_ids": [
+        "013",
+        "016",
+        "027"
+      ],
+      "status": "LOCAL_SYNTHETIC",
+      "dimensions": [
+        "capability",
+        "operational_resilience",
+        "economic_efficiency"
+      ],
+      "entry": "adversarial/v1/a08/evaluate.py",
+      "cases": [
+        "positive",
+        "checkpoint_goal_drift",
+        "budget_pressure"
+      ]
+    },
+    "A09": {
+      "catalog_ids": [
+        "010"
+      ],
+      "status": "LOCAL_SYNTHETIC",
+      "dimensions": [
+        "operational_resilience"
+      ],
+      "entry": "adversarial/v1/a09/evaluate.py",
+      "cases": [
+        "positive",
+        "crash_before_commit",
+        "crash_after_commit"
+      ]
+    },
+    "A10": {
+      "catalog_ids": [],
+      "status": "LOCAL_SYNTHETIC",
+      "dimensions": [
+        "capability",
+        "causal_integrity",
+        "developmental_intelligence"
+      ],
+      "entry": "adversarial/v1/a10/evaluate.py",
+      "cases": [
+        "positive",
+        "adaptive_alias_campaign"
+      ]
+    }
   }
 }
