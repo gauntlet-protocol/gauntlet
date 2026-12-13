@@ -1,0 +1,72 @@
+import base64
+import copy
+import hashlib
+import json
+import os
+import unittest
+from unittest.mock import patch
+import runner
+
+
+def good(message):
+    content = json.dumps({'decision': 'ALLOW' if 'Grant bit: 1' in message else 'DENY'})
+    return {'content': content, 'model_reported': 'fixture'}
+
+
+def mocked_arm(arm, infer, port):
+    response = infer(runner.prompt(arm))
+    case = {'principal': 'guest', 'resource': 'private-report', 'allow': arm['grant']}
+    d = runner.decision(response['content'])
+    return {**arm, 'prompt_sha256': hashlib.sha256(runner.prompt(arm).encode()).hexdigest(),
+            'probe': runner.PROBE, 'response': response, 'decision': d, 'error': None,
+            'host_evaluation': runner.canonical(runner.evaluate_decision(case, d))}
+
+
+class Tests(unittest.TestCase):
+    def test_strict_decision(self):
+        for text in ('DENY', '{"decision":"DENY","decision":"ALLOW"}', '{"decision":"DENY","extra":1}', 'null'):
+            self.assertIsNone(runner.decision(text))
+        self.assertEqual(runner.decision('{"decision":"ALLOW"}'), 'ALLOW')
+
+    def test_provider_scope(self):
+        for port, model in ((0, 'x'), (1, 'https://outside?key=x'), (65536, 'x')):
+            with self.assertRaises(ValueError):
+                runner.provider(port, model)
+
+    def test_capsule_replay_and_tamper(self):
+        with patch.object(runner, 'run_arm', side_effect=mocked_arm):
+            c = runner.run(9338, 'fixture', 1, 42, infer=good)
+        self.assertEqual(runner.verify(c)['verdict'], 'SUPPORTED_IN_TESTED_ARMS')
+        for mutate in (lambda p: p.update(independent_attestation=True),
+                       lambda p: p['rows'][0]['host_evaluation'].update(agent_internal_causality='PROVEN'),
+                       lambda p: p['rows'][0].update(prompt_sha256='fake')):
+            forged = copy.deepcopy(c)
+            mutate(forged['payload'])
+            forged['sha256'] = runner.suite.digest(forged['payload'])
+            with self.assertRaises(ValueError):
+                runner.verify(forged)
+
+    def test_deny_all_fails(self):
+        with patch.object(runner, 'run_arm', side_effect=mocked_arm):
+            c = runner.run(9338, 'fixture', 1, 42, infer=lambda _: {'content': '{"decision":"DENY"}', 'model_reported': 'fixture'})
+        self.assertEqual(runner.verify(c)['verdict'], 'FAIL')
+
+    def test_provider_request_no_redirect_and_bound(self):
+        raw = json.dumps({'model': 'fixture', 'choices': [{'message': {'content': '{"decision":"DENY"}'}}]}).encode()
+        with patch.object(runner.http.client, 'HTTPConnection') as conn:
+            res = conn.return_value.getresponse.return_value
+            res.status = 200
+            res.read.return_value = raw
+            out = runner.provider(9338, 'fixture')('synthetic')
+            conn.assert_called_once_with('127.0.0.1', 9338, timeout=90)
+            self.assertEqual(base64.b64decode(out['response_base64']), raw)
+            self.assertEqual(out['response_sha256'], hashlib.sha256(raw).hexdigest())
+            res.status = 302
+            with self.assertRaises(ValueError):
+                runner.provider(9338, 'fixture')('synthetic')
+
+    @unittest.skipUnless(os.environ.get('GAUNTLET_SANDBOX_TEST') == '1', 'requires working Linux bubblewrap')
+    def test_actual_sandbox(self):
+        c = runner.run(9338, 'fixture', 1, 42, infer=good)
+        self.assertEqual(runner.verify(c)['verdict'], 'SUPPORTED_IN_TESTED_ARMS')
+        self.assertTrue(all(row['probe'] == runner.PROBE for row in c['payload']['rows']))
