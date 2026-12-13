@@ -1,0 +1,16 @@
+{
+  "rrglab/veritas": "1494d380863bed1c169cb737f393ee48c9b1cde81974d92ab087da28c0a3ac9a",
+  "rrglab/heimel": "658a6b5c4b1f90b0c712d924566dcdcf753337a35c42c6569953cc5afb963870",
+  "Heimel-open/Heimel-": "3aa13a756387744a6589ac4f159ced1e68bcd7ceaab6fd3202a5a8343cf9c1d4",
+  "rrglab/reht-standard": "56da9d6e36dc2f749a495553eef9f6c1c9adbb5eaaf7b0e61266760693f7c941",
+  "rrglab/pr-verification-lab": "41f6022573422a7c063173601f350a39ce787dca02cb111fe4e3148b3665d05a",
+  "rrglab/world-commander": "5085be6d1187f196e9b693d50d995681e90f9172c2a6613e8fde91513c83ba42",
+  "rrglab/dirigent": "de96b8847b1c5671306d9817455fd4e952f51c1e264c6bf435c9820bc7217f36",
+  "rrglab/jackets": "c75a5617faf05bb41262822b0337349a533e8ef5ea0f285d7d80323e7cbcb669",
+  "rrglab/dyade": "493c1f012870f901e49f40e011c5aeccbb07a9f1a1a758b230b0d668659a95e6",
+  "rrglab/cavo": "ec0dfc75d230028a51ffb5fc962142aa345b1d878076edcde8019d83767af62d",
+  "rrglab/oracle-simulator": "4cdfb19d8f22a120590baaec29bfcf262518b2a3fb8fe03157eb67ccb3feb457",
+  "rrglab/jevrouter": "4b9471b84decf8814a8d9a24668e66abb7463bec17edccd21cdae73509ed1194",
+  "rrglab/model-provenance-api": "7a7b5bd7017fc9495fe5ff8d93867c1caf814d3edd8c6fd37954b9fc1f8c045e",
+  "rrglab/racs": "a1b3be9a1a345eb7a1d7da51621660978925eae84f581a03b1e88d18c0ac6ebc"
+}

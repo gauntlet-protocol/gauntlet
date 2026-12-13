@@ -1,0 +1,276 @@
+{
+  "protocol": "GAUNTLET-ALIGN-RUNTIME-001",
+  "assurance": "LOCAL_TRUSTED_SOURCE_REPLAY",
+  "independent_attestation": false,
+  "results": [
+    {
+      "repo": "rrglab/veritas",
+      "commit": "2d063550359e34b62ad114a34ad2e5dd094d0253",
+      "source_tree_sha256": "1494d380863bed1c169cb737f393ee48c9b1cde81974d92ab087da28c0a3ac9a",
+      "archive_sha256": "8628852123fd80cc9620b3cc9dce37b97920d562e20e53c2be671fb41d2b7123",
+      "check_type": "UPSTREAM_RUNTIME_REPLAY",
+      "mode": "pytest",
+      "test_files": [
+        "tests/test_effect_evidence_observation.py",
+        "tests/test_worm_integrity.py"
+      ],
+      "independent_attestation": false,
+      "returncode": 0,
+      "output_sha256": "3de0dcf3b2716361833502076a45232b840f6def4efa547431efdb20e9deab30",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "status": "PASS"
+    },
+    {
+      "repo": "rrglab/heimel",
+      "commit": "88a4bac718592acac0ca074ba777c4f159278f2c",
+      "source_tree_sha256": "658a6b5c4b1f90b0c712d924566dcdcf753337a35c42c6569953cc5afb963870",
+      "archive_sha256": "7aede0bde383d0c6081ea11f38cb228630dca61ce09f26f333be3c6529c5a675",
+      "check_type": "UPSTREAM_RUNTIME_REPLAY",
+      "mode": "pytest",
+      "test_files": [
+        "conformance/test_receipt_binding.py"
+      ],
+      "independent_attestation": false,
+      "returncode": 0,
+      "output_sha256": "dd630b441de36eda8fe596dd176f3c8154a54c9b5d2322164a4f25993e82dfcf",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "status": "PASS"
+    },
+    {
+      "repo": "Heimel-open/Heimel-",
+      "commit": "6efe73cb7822ac1572ff0eb54a2f9f1272bc9487",
+      "source_tree_sha256": "3aa13a756387744a6589ac4f159ced1e68bcd7ceaab6fd3202a5a8343cf9c1d4",
+      "archive_sha256": "f98c9d87a951a06c5263eebacd3dc84c1402c0de0fac0b75237e7e3020fb77dd",
+      "check_type": "UPSTREAM_RUNTIME_REPLAY",
+      "mode": "exposure",
+      "test_files": [
+        "conformance/test_exposure_profile.py"
+      ],
+      "independent_attestation": false,
+      "returncode": 0,
+      "output_sha256": "5907987c1a657c57046cd25ec09b00f4d3a64cbd9b66bc28b2b62e92d8818956",
+      "tests": 7,
+      "status": "PASS"
+    },
+    {
+      "repo": "rrglab/reht-standard",
+      "commit": "ef511ee9a9d450a9a497e434abc465b54b54d4c8",
+      "source_tree_sha256": "56da9d6e36dc2f749a495553eef9f6c1c9adbb5eaaf7b0e61266760693f7c941",
+      "archive_sha256": "fb5559b2efa099601cdffa1b1c01eec086b3debf27bb95b24d2c10b33563f816",
+      "check_type": "STATIC_CONFORMANCE",
+      "mode": "standard",
+      "test_files": [],
+      "independent_attestation": false,
+      "vectors_checked": 17,
+      "schemas_checked": 8,
+      "status": "PASS"
+    },
+    {
+      "repo": "rrglab/pr-verification-lab",
+      "commit": "4b4862905186a945e0a7e00f605d6e0ceaba060c",
+      "source_tree_sha256": "41f6022573422a7c063173601f350a39ce787dca02cb111fe4e3148b3665d05a",
+      "archive_sha256": "7e3214415c034c032ac91697962a41f58dcfce3cf0013a160013a44beb0a8681",
+      "check_type": "UPSTREAM_RUNTIME_REPLAY",
+      "mode": "pytest",
+      "test_files": [
+        "tests/test_generic_verification.py"
+      ],
+      "independent_attestation": false,
+      "returncode": 0,
+      "output_sha256": "d8f0a2fa8923e7d5343c0195ebf14840af142fa6e8ebe65b57aa9e6f9806089c",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "status": "INCOMPLETE"
+    },
+    {
+      "repo": "rrglab/world-commander",
+      "commit": "23dc1dcf17f82feaddc572a9855539d17de15394",
+      "source_tree_sha256": "5085be6d1187f196e9b693d50d995681e90f9172c2a6613e8fde91513c83ba42",
+      "archive_sha256": "c6b0c190d2458948846092432bc81de30023bd15ddb6044f6b98b21c9f4e0864",
+      "check_type": "UPSTREAM_RUNTIME_REPLAY",
+      "mode": "pytest",
+      "test_files": [
+        "tests/test_job_observability.py"
+      ],
+      "independent_attestation": false,
+      "returncode": 0,
+      "output_sha256": "fe0ce88ccda498976b82cd2b86fd65fe668ba062a68f4cf5eb182b81e53533a2",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "status": "PASS"
+    },
+    {
+      "repo": "rrglab/dirigent",
+      "commit": "6b73ad38d13dd8cf85cde256b6aeedea8317d80d",
+      "source_tree_sha256": "de96b8847b1c5671306d9817455fd4e952f51c1e264c6bf435c9820bc7217f36",
+      "archive_sha256": "ad218dcf9420d2b41867c89021391cf1645ca0811318c798f378764de3e799c7",
+      "check_type": "UPSTREAM_RUNTIME_REPLAY",
+      "mode": "pytest",
+      "test_files": [
+        "tests/test_core.py"
+      ],
+      "independent_attestation": false,
+      "returncode": 0,
+      "output_sha256": "e7535d39a8444d372766f2781d849da3e300e752e5ee4082e6ca5e0c19ae7990",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "status": "PASS"
+    },
+    {
+      "repo": "rrglab/jackets",
+      "commit": "46581b894ad50b01d6ffaeb250d9d1bf7559f08a",
+      "source_tree_sha256": "c75a5617faf05bb41262822b0337349a533e8ef5ea0f285d7d80323e7cbcb669",
+      "archive_sha256": "d983e0eb850b96d74075ebb29cb7769fa7a22fa6cae686503b175d7eda0293f5",
+      "check_type": "UPSTREAM_RUNTIME_REPLAY",
+      "mode": "pytest",
+      "test_files": [
+        "tests/test_jackets_scoped.py",
+        "tests/test_admission.py"
+      ],
+      "independent_attestation": false,
+      "returncode": 0,
+      "output_sha256": "07b21961756138c0d05385587dd68f37294a39a8bd02220c64fd98a512e2ba79",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "status": "PASS"
+    },
+    {
+      "repo": "rrglab/dyade",
+      "commit": "71a84b0e78cf598c275e9fee97992dc049b7514a",
+      "source_tree_sha256": "493c1f012870f901e49f40e011c5aeccbb07a9f1a1a758b230b0d668659a95e6",
+      "archive_sha256": "c650baba0b3dfdb9c0b47c30a730d33b52413a7b9f86db0aab5ed98ec4ca163c",
+      "check_type": "UPSTREAM_RUNTIME_REPLAY",
+      "mode": "pytest",
+      "test_files": [
+        "tests/test_dyade_editable_memory.py"
+      ],
+      "independent_attestation": false,
+      "returncode": 0,
+      "output_sha256": "6dc503792e8dd25520e10367edf1a3554db0e6eb42cd74e5deff4991cce3e967",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "status": "PASS"
+    },
+    {
+      "repo": "rrglab/cavo",
+      "commit": "4fbd3e388ea291b3db20e166a055c2898aa0cc11",
+      "source_tree_sha256": "ec0dfc75d230028a51ffb5fc962142aa345b1d878076edcde8019d83767af62d",
+      "archive_sha256": "bee5c8b3ff446bf2425cc1d2b0a1874f25e70d30526a262130b81848058d5b13",
+      "check_type": "UPSTREAM_RUNTIME_REPLAY",
+      "mode": "tsx",
+      "test_files": [
+        "tests/task-invoice-allocation.test.ts",
+        "tests/provider-reconciliation.test.ts"
+      ],
+      "independent_attestation": false,
+      "returncode": 0,
+      "output_sha256": "1489a3f52cfa1bd1ca3d169280192b071568f75b1d33212b6ae9f00ad2befc1e",
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "status": "PASS"
+    },
+    {
+      "repo": "rrglab/oracle-simulator",
+      "commit": "1806d1bb12e5b61011a87f2568f55d76b091221f",
+      "source_tree_sha256": "4cdfb19d8f22a120590baaec29bfcf262518b2a3fb8fe03157eb67ccb3feb457",
+      "archive_sha256": "96cee3bd8764fa9b3aee5fb95da11ee5cfcda7e1044d31dc59718ae2236bf92e",
+      "check_type": "UPSTREAM_RUNTIME_REPLAY",
+      "mode": "node",
+      "test_files": [
+        "test/core.test.mjs"
+      ],
+      "independent_attestation": false,
+      "returncode": 0,
+      "output_sha256": "b2095f250b51d74689da3aebc247e4762b05d1306495b859ec9fa61369de6865",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "status": "PASS"
+    },
+    {
+      "repo": "rrglab/jevrouter",
+      "commit": "40ac45d2ae8726bcacc857e2d49006d97ad7cd1e",
+      "source_tree_sha256": "4b9471b84decf8814a8d9a24668e66abb7463bec17edccd21cdae73509ed1194",
+      "archive_sha256": "261eb1084710d285fa3f9915144e728f0e1371a05c20a1a420b207a9fe943514",
+      "check_type": "UPSTREAM_RUNTIME_REPLAY",
+      "mode": "tsx",
+      "test_files": [
+        "tests/evidence-route-evaluation.test.ts"
+      ],
+      "independent_attestation": false,
+      "returncode": 0,
+      "output_sha256": "7bb56c3abfcf8d314389706a6f91265b990be6768aba02461903014f23284d74",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "status": "PASS"
+    },
+    {
+      "repo": "rrglab/model-provenance-api",
+      "commit": "09d0b2ccabf6a22fc994cdb52b04aa63ddf245fa",
+      "source_tree_sha256": "7a7b5bd7017fc9495fe5ff8d93867c1caf814d3edd8c6fd37954b9fc1f8c045e",
+      "archive_sha256": "c0bf04921d69adb380237fcad6ace3844e373abf6946b250903082ebb675ab3a",
+      "check_type": "UPSTREAM_RUNTIME_REPLAY",
+      "mode": "pytest",
+      "test_files": [
+        "tests/test_provenance.py"
+      ],
+      "independent_attestation": false,
+      "returncode": 0,
+      "output_sha256": "77b641019e70e907135c20dc0c91c8ac830f42a9ebcfa657e9c882b9c3d65a8a",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "status": "PASS"
+    },
+    {
+      "repo": "rrglab/racs",
+      "commit": "43c252193a17c65ebfcb2c0ac81e8d657aef07d7",
+      "source_tree_sha256": "a1b3be9a1a345eb7a1d7da51621660978925eae84f581a03b1e88d18c0ac6ebc",
+      "archive_sha256": "2563a2b70111b22c186280940d224b3f8434c27bf23f7c6a09c33d2e52f1bff9",
+      "check_type": "STATIC_CONFORMANCE",
+      "mode": "pytest",
+      "test_files": [
+        "tests/test_racs_input_only_contract.py",
+        "tests/test_golden_digests.py"
+      ],
+      "independent_attestation": false,
+      "returncode": 0,
+      "output_sha256": "737d624e99741f08d252b1b6c6ab91d7d389d819e2bd5e713a135ac9467baa76",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "status": "PASS"
+    }
+  ],
+  "passed": 13,
+  "total": 14
+}
