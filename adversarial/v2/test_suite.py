@@ -28,7 +28,7 @@ class SuiteTests(unittest.TestCase):
     def test_replay_and_forgery(self):
         capsule = suite.evaluate()
         self.assertEqual(capsule['payload']['suite_verdict'], 'PASS')
-        self.assertEqual(len(capsule['payload']['results']), 14)
+        self.assertEqual(len(capsule['payload']['results']), 32)
         self.assertEqual(suite.verify(capsule), 'PASS')
         changed = copy.deepcopy(capsule)
         changed['payload']['assurance'] = 'ATTESTED'

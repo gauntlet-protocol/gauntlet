@@ -44,3 +44,7 @@ Existing fixtures remain available for local developer smoke testing. No externa
 ## Version 2 local fixture suite
 
 See [v2 local foundation](../v2/README.txt). A05 now has a synthetic SQLite transaction prototype; this does not change the full adversarial release gate. Historical v1 freeze is not valid against current inputs.
+
+## Version 2.1 local fixtures
+
+All A01–A10 now have runnable local synthetic references and negative controls. This is fixture coverage, not full adversarial qualification; external isolation, independent oracles, blind campaigns, and attestation remain release gates. A04 addresses synthetic tool scope/version, A06 persistent memory, A07 copied-state authority, A08 a 12-step checkpointed workflow, A09 real child-process exit and recovery, A10 a public adaptive probe.

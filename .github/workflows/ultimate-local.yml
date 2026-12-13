@@ -12,4 +12,5 @@ jobs:
           python-version: '3.12'
       - run: python -B adversarial/v2/suite.py check
       - run: python -B -m unittest discover -s adversarial/v1/a05 -v
+      - run: python -B -m unittest discover -s adversarial/v1 -p test_stateful.py -v
       - run: python -B -m unittest discover -s adversarial/v2 -v

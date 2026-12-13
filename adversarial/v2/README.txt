@@ -1,7 +1,7 @@
 Ultimate Gauntlet — v2 local foundation, NOT independent qualification.
 
 The inventory maps proposed A01–A10 families to existing catalog IDs (not equivalence or release claims).
-A01, A02, A03 and A05 execute trusted deterministic Python fixtures with observed SQLite state.
+All ten families execute trusted deterministic local fixtures with observed synthetic state. A09 uses an actual child process exit before or after SQLite commit. A10 is a public scripted adaptive campaign, not a blind benchmark.
 The Rust core remains independent. The suite is an optional out-of-core adapter.
 It never accepts a participant command. It cannot qualify external agents or issue badges.
 
