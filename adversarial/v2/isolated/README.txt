@@ -26,3 +26,8 @@ No arm is silently retried; HTTP rejection status, reason, byte count and digest
 of captured response bytes are recorded without storing rejected response bodies.
 A loopback gateway can proxy remote inference: local transport is not proof of
 local model execution. Previous capsules require the corresponding frozen checkout.
+
+The broker transfers exactly the frozen public guest bytes using a read-only
+file-descriptor bind. The host checkout need not be accessible inside the
+namespace. Directory permissions, network isolation and capability drops
+are unchanged. Enable the actual sandbox regression with GAUNTLET_SANDBOX_TEST=1.

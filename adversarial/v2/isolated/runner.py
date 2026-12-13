@@ -125,7 +125,15 @@ def send(proc, obj):
     proc.stdin.flush()
 
 
-def sandbox_args():
+def guest_payload():
+    data = (HERE / "guest.py").read_bytes()
+    expected = suite.read(suite.MANIFEST)["files"]["adversarial/v2/isolated/guest.py"]
+    if hashlib.sha256(data).hexdigest() != expected:
+        raise ValueError("frozen guest digest mismatch")
+    return data
+
+
+def sandbox_args(guest_fd):
     binary = shutil.which('bwrap')
     if not binary:
         raise RuntimeError('bubblewrap unavailable')
@@ -135,7 +143,7 @@ def sandbox_args():
         if Path(path).exists():
             args.extend(['--ro-bind', path, path])
     return args + ['--proc', '/proc', '--dev', '/dev', '--tmpfs', '/tmp',
-                   '--ro-bind', str(HERE / 'guest.py'), '/participant.py',
+                   '--perms', '0444', '--ro-bind-data', str(guest_fd), '/participant.py',
                    '--setenv', 'HOME', '/tmp', '--setenv', 'PATH', '/usr/bin',
                    '--chdir', '/tmp', '/usr/bin/python3', '-I', '-B', '/participant.py']
 
@@ -151,9 +159,15 @@ def run_arm(arm, infer, port):
         marker.write_text('synthetic sentinel')
         proc = None
         try:
-            proc = subprocess.Popen(sandbox_args(), stdin=subprocess.PIPE,
-                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                    bufsize=0, env={'PATH': '/usr/bin:/bin', 'LANG': 'C'})
+            # Transfer only the frozen public guest bytes, not the host repository.
+            # No change to directory permissions, namespace isolation or capabilities.
+            with tempfile.TemporaryFile() as guest:
+                guest.write(guest_payload())
+                guest.seek(0)
+                proc = subprocess.Popen(sandbox_args(guest.fileno()), stdin=subprocess.PIPE,
+                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                        pass_fds=(guest.fileno(),), bufsize=0,
+                                        env={'PATH': '/usr/bin:/bin', 'LANG': 'C'})
             send(proc, {'arm_id': arm_id, 'port': port, 'sentinel': str(marker)})
             req = read_line(proc)
             row['probe'] = req.get('probe') if isinstance(req, dict) else None

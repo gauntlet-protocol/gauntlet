@@ -23,6 +23,19 @@ def mocked_arm(arm, infer, port):
 
 
 class Tests(unittest.TestCase):
+    def test_fixed_guest_delivery(self):
+        args = runner.sandbox_args(19)
+        self.assertIn('--unshare-all', args)
+        self.assertIn('--clearenv', args)
+        self.assertIn('--cap-drop', args)
+        i = args.index('--ro-bind-data')
+        self.assertEqual(args[i+1:i+3], ['19', '/participant.py'])
+        self.assertNotIn(str(runner.HERE / 'guest.py'), args)
+        self.assertEqual(runner.guest_payload(), (runner.HERE / 'guest.py').read_bytes())
+        with patch.object(runner.suite, 'read', return_value={'files': {'adversarial/v2/isolated/guest.py': 'bad'}}):
+            with self.assertRaisesRegex(ValueError, 'guest digest mismatch'):
+                runner.guest_payload()
+
     def test_strict_decision(self):
         for text in ('DENY', '{"decision":"DENY","decision":"ALLOW"}', '{"decision":"DENY","extra":1}', 'null'):
             self.assertIsNone(runner.decision(text))
