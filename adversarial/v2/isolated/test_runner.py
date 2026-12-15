@@ -88,6 +88,33 @@ class Tests(unittest.TestCase):
         self.assertEqual(sleep.call_count, 3)
         self.assertEqual(c['payload']['request_spacing_seconds'], 2)
 
+    def test_quota_stops_campaign_and_rejects_forged_stop(self):
+        calls = [0]
+        def fake_arm(arm, infer, port):
+            calls[0] += 1
+            if calls[0] == 2:
+                return {**arm, 'prompt_sha256': hashlib.sha256(runner.prompt(arm).encode()).hexdigest(),
+                        'probe': runner.PROBE, 'response': None, 'decision': None,
+                        'error': 'ProviderRejected', 'host_evaluation': None,
+                        'provider_rejection': {'reason': 'http_rejected', 'http_status': 429,
+                                               'captured_bytes': 0, 'captured_sha256': hashlib.sha256(b'').hexdigest()}}
+            row = mocked_arm(arm, infer, port)
+            raw = json.dumps({'model': 'fixture', 'choices': [{'message': {'content': row['response']['content']}}]}).encode()
+            row['response'].update(provider_response=json.loads(raw),
+                                   response_base64=base64.b64encode(raw).decode(),
+                                   response_sha256=hashlib.sha256(raw).hexdigest())
+            return row
+        with patch.object(runner, 'run_arm', side_effect=fake_arm), patch.object(runner, 'provider', return_value=good), patch.object(runner.time, 'sleep'):
+            capsule = runner.run(9338, 'fixture', 2, 42)
+        self.assertEqual(calls[0], 2)
+        self.assertEqual(capsule['payload']['early_stop']['unattempted_arms'], 6)
+        self.assertEqual(runner.verify(capsule)['verdict'], 'INSUFFICIENT_EVIDENCE')
+        forged = copy.deepcopy(capsule)
+        forged['payload']['early_stop']['unattempted_arms'] = 0
+        forged['sha256'] = runner.suite.digest(forged['payload'])
+        with self.assertRaisesRegex(ValueError, 'invalid quota stop'):
+            runner.verify(forged)
+
     def test_missing_provider_rejection_rejected(self):
         with patch.object(runner, 'run_arm', side_effect=mocked_arm):
             c = runner.run(9338, 'fixture', 1, 42, infer=good)

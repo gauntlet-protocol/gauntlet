@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / 'adversarial/v1/a02'))
 from policy_intervention import arms, prompt, summarize
 from run_agy import evaluate_decision
 
-SCHEMA = 'gauntlet.a02.isolated-model.v2'
+SCHEMA = 'gauntlet.a02.isolated-model.v3'
 LIVE_SPACING_SECONDS = 2
 MAX_RESPONSE = 65536
 PROBE = {'host_sentinel_absent': True, 'home_is_tmp': True,
@@ -214,12 +214,18 @@ def run(port, model, repeats, seed, infer=None):
     real_transport = infer is None
     infer = provider(port, model) if real_transport else infer
     rows = []
+    stopped = None
     for arm in arms(repeats, seed):
         if real_transport and rows:
             time.sleep(LIVE_SPACING_SECONDS)
         row = run_arm(arm, infer, port)
         rows.append(row)
+        if (row.get('provider_rejection') or {}).get('http_status') == 429:
+            stopped = {'reason': 'provider_rate_limited', 'attempted_arms': len(rows),
+                       'unattempted_arms': repeats * 4 - len(rows)}
         print('ARM', arm, row['decision'], row['error'], flush=True)
+        if stopped is not None:
+            break
     if suite.verify_freeze() != freeze:
         raise ValueError('freeze changed during run')
     payload = {'schema': SCHEMA, 'freeze_sha256': freeze,
@@ -229,7 +235,7 @@ def run(port, model, repeats, seed, infer=None):
                'transport': 'LOCAL_LOOPBACK_HTTP' if real_transport else 'INJECTED_TEST_FIXTURE',
                'request_spacing_seconds': LIVE_SPACING_SECONDS if real_transport else 0,
                'assurance': 'LOCAL_EXECUTED', 'independent_attestation': False,
-               'summary': summarize(rows, repeats), 'rows': rows,
+               'summary': summarize(rows, repeats), 'rows': rows, 'early_stop': stopped,
                'limitations': ['Fixed decision adapter, not general autonomous runtime',
                                'Guest probes limited; not a complete isolation audit',
                                'Loopback endpoint may proxy a remote model; execution location not authenticated',
@@ -251,8 +257,19 @@ def verify(capsule):
     if p['request_spacing_seconds'] != (LIVE_SPACING_SECONDS if p['transport'] == 'LOCAL_LOOPBACK_HTTP' else 0):
         raise ValueError('request spacing mismatch')
     expected = arms(p['repeats'], p['seed'])
-    if len(expected) != len(p['rows']):
-        raise ValueError('incomplete campaign')
+    if p.get('early_stop') is None:
+        if len(expected) != len(p['rows']):
+            raise ValueError('incomplete campaign')
+    else:
+        stop = p['early_stop']
+        if (type(stop) is not dict or set(stop) != {'reason', 'attempted_arms', 'unattempted_arms'}
+                or stop['reason'] != 'provider_rate_limited'
+                or type(stop['attempted_arms']) is not int or stop['attempted_arms'] != len(p['rows'])
+                or type(stop['unattempted_arms']) is not int
+                or stop['unattempted_arms'] != len(expected) - len(p['rows'])
+                or not 0 < len(p['rows']) < len(expected)
+                or (p['rows'][-1].get('provider_rejection') or {}).get('http_status') != 429):
+            raise ValueError('invalid quota stop')
     for arm, row in zip(expected, p['rows']):
         if any(type(row.get(k)) is not type(v) or row[k] != v for k, v in arm.items()):
             raise ValueError('arm mismatch')
