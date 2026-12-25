@@ -1,0 +1,8 @@
+[package]
+name = "gauntlet-fvg"
+version = "0.1.0"
+edition = "2021"
+description = "Formal Verification Gauntlet (FVG-01..09): vendor-neutral verification test family"
+license = "Apache-2.0"
+
+[dependencies]

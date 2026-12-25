@@ -34,6 +34,10 @@ Heimel is one possible participant, not a privileged oracle or certification aut
 
 The runner currently accepts IDs **001–010** (plus experimental 029). Each has a positive control and an adversarial input. These are public, deterministic **synthetic fixtures**, not hidden benchmarks or independent assurance. `run-external` can exercise a trusted participant process, but its result remains LOCAL and the process is not sandboxed. Season 1 manifests are still proposals and are not represented as certified challenges.
 
+## Formal verification fixtures
+
+[FVG-01–09](formal-verification/README.md) is a Rust workspace crate for local synthetic authorization conformance. Run `cargo test -p gauntlet-fvg`. The approval boundary remains fail-closed: example proof records are not verified external checker receipts.
+
 ## First local smoke test
 
 Requires Rust/Cargo. From the repository root:
