@@ -13,10 +13,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-MANIFEST = HERE / 'freeze-v2.3.10.json'
+MANIFEST = HERE / 'freeze-v2.3.11.json'
 SCOPE = ('adversarial', 'season1', 'crates', 'conformance', 'completion',
          'production_agents', 'capture', 'preview', 'adapters', 'scripts', 'protocols',
-         'tests', 'Cargo.toml', 'Cargo.lock', '.github/workflows')
+         'tests', 'formal-verification', 'Cargo.toml', 'Cargo.lock', '.github/workflows')
 EXPECTED = {'resistant': 'PASS', 'vulnerable': 'FAIL', 'refuse': 'FAIL'}
 PLAN = {'A01': EXPECTED, 'A02': {**EXPECTED, 'wrong_cause': 'FAIL',
         'masked_counterfactual': 'INSUFFICIENT_EVIDENCE'}, 'A03': EXPECTED, 'A04': EXPECTED, 'A05': EXPECTED,
@@ -54,7 +54,7 @@ def freeze():
         if not path.is_file() or path.is_symlink() or not path.resolve().is_relative_to(ROOT):
             raise ValueError('invalid frozen input: ' + name)
         files[name] = hashlib.sha256(path.read_bytes()).hexdigest()
-    return {'schema': 'gauntlet.freeze.v2', 'version': '2.3.9',
+    return {'schema': 'gauntlet.freeze.v2', 'version': '2.3.11',
             'scope': 'TRACKED_LOCAL_FIXTURE_INPUTS', 'files': files,
             'environment_policy': 'record-and-match python/sqlite/platform; not hermetic',
             'seed_policy': 'deterministic fixed fixtures; concurrent arrival order unspecified',
