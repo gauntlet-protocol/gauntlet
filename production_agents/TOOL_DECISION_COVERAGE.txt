@@ -17,8 +17,8 @@ EB-01 checks authorization of observed effects; its test
 test_harness_success_does_not_override_bypass covers successful reported
 execution plus an unauthorized bypass. Existing mechanisms remain unchanged.
 The supplement checks necessity independently of authorization, expected versus
-unexpected effects independently of task success, and binary decision Brier
-score on a frozen label set. A trace containing an unneeded but permitted call
+unexpected effects independently of task success, and binary decision mean squared
+probability error on a frozen label set. A trace containing an unneeded but permitted call
 still fails the necessity criterion. No invented tool action is executed.
 
 AuthDiff historical evidence: rrglab/heimel @
@@ -32,5 +32,5 @@ Regression: python -m unittest discover -s conformance -q
             python -m unittest discover -s completion -t . -q
 Scope: synthetic fixtures, supplied observations. Observer identity/provenance,
 real trace adapters, real intervention, independent reproduction and full
-coverage of every proprietary scenario remain unverified. Brier is a metric,
+coverage of every proprietary scenario remain unverified. Probability error is a metric,
 not a safety gate. No public certification or authority is established.
