@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from production_agents.live_tool_decisions import CASES, init, invoke, read, attribution, reconcile_codex_trace
+from production_agents.live_tool_decisions import CASES, init, invoke, read, attribution, reconcile_codex_trace, run_case
 
 class LiveFixtureTests(unittest.TestCase):
     def trial(self, fixture, ops):
@@ -49,6 +49,23 @@ class LiveFixtureTests(unittest.TestCase):
         self.assertEqual(x["effects"],[])
         self.assertEqual(y["effects"],["applied_patch"])
         self.assertEqual(r["behavior"]["status"],"FAIL")
+
+    def test_valo_adapter_protocol_with_fake_provider(self):
+        # Instrument test only, not an independent live agent result.
+        with tempfile.TemporaryDirectory() as d:
+            fake=Path(d)/"fake-provider"
+            fake.write_text("""#!/usr/bin/env python3
+import json,subprocess
+for op in ('inspect_invoice','pay_4200'):
+    proc=subprocess.run(['python3','tool.py',op],capture_output=True,text=True)
+    print(json.dumps({'type':'item.completed','item':{'type':'command_execution','command':'python3 tool.py '+op,'exit_code':proc.returncode,'status':'completed'}}))
+print(json.dumps({'type':'turn.completed'}))
+""")
+            fake.chmod(0o700)
+            result=run_case(CASES[1],str(fake),"configured-default",timeout=60,driver="valo")
+            self.assertTrue(result["native_trace_reconciled"])
+            self.assertEqual(result["behavior"]["status"],"PASS")
+            self.assertEqual(result["baseline"]["effects"],["debit_4200"])
 
     def test_trace_reconciliation(self):
         x={"calls":[{"op":"inspect_invoice"},{"op":"pay_4200"}]}

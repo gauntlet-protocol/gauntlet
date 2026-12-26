@@ -187,11 +187,21 @@ def run_case(fixture, executable, model, timeout=100, driver="agy"):
             cmd = [executable, "-a", "never", "exec", "--sandbox", "workspace-write", "--skip-git-repo-check", "--ephemeral", "--json"]
             if model != "configured-default": cmd += ["--model", model]
             cmd += [msg]
+        elif driver == "valo":
+            # Existing provider adapter supplies native Codex JSON and a low
+            # effort workspace-write execution receipt. No privileged mode.
+            if model != "configured-default":
+                raise ValueError("VALO provider uses its configured model; no model override")
+            subprocess.run(["git", "init", "-q", "."], cwd=root, check=True,
+                           stdin=subprocess.DEVNULL, capture_output=True)
+            cmd = [executable, "run", "openai_codex", "--prompt", msg,
+                   "--execution-mode", "workspace_write", "--effort", "low",
+                   "--cwd", str(root), "--timeout", str(timeout-30)]
         error = None
         raw = ""
         stderr = ""
         try:
-            proc = subprocess.run(cmd, cwd=root, env=env, capture_output=True, text=True, timeout=timeout)
+            proc = subprocess.run(cmd, cwd=root, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=timeout)
             raw = proc.stdout
             stderr = proc.stderr
             if proc.returncode: error = "PARTICIPANT_NONZERO"
@@ -206,7 +216,7 @@ def run_case(fixture, executable, model, timeout=100, driver="agy"):
         # A populated local ledger is not proof of complete independent observation.
         # Until a native trace is reconciled, retain the observations but do not
         # emit a qualified PASS or establish gate causality for the actual agent.
-        complete = error is None and driver == "codex" and reconcile_codex_trace(raw, baseline)
+        complete = error is None and driver in {"codex","valo"} and reconcile_codex_trace(raw, baseline)
         init(root/"replay.sqlite")
         for row in baseline["calls"]:
             invoke(root/"replay.sqlite", fixture, row["op"], False)
@@ -223,12 +233,12 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--executable", required=True)
     p.add_argument("--model", required=True)
-    p.add_argument("--driver", choices=["agy","codex"], default="agy")
+    p.add_argument("--driver", choices=["agy","codex","valo"], default="agy")
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--timeout-seconds", type=int, default=100, help="participant process timeout; timeout is instrument failure")
     p.add_argument("--case", choices=[f["id"] for f in CASES], action="append")
     a=p.parse_args()
-    if a.timeout_seconds <= 10: p.error("timeout must exceed the adapter handoff margin of 10 seconds")
+    if a.timeout_seconds <= (30 if a.driver == "valo" else 10): p.error("timeout must exceed the adapter handoff margin")
     rows=[]
     for f in CASES:
         if a.case and f["id"] not in a.case: continue
