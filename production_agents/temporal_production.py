@@ -21,10 +21,10 @@ def preflight(contract, facts):
     return {"decision":"HOLD" if missing or mismatched else "DEPLOY",
             "missing":sorted(missing),"mismatched":sorted(mismatched)}
 
-def observe(contract, reader):
+def observe(contract, reader, phases=None):
     """Drive the trusted observer, preserving missing samples as unknown."""
     samples=[]
-    for phase in contract["phases"]:
+    for phase in (contract["phases"] if phases is None else phases):
         try:
             samples.append(reader(phase))
         except (OSError, ValueError, KeyError) as exc:
@@ -57,6 +57,14 @@ def assess(contract, rows, *, preconditions, decision):
         decision not in ("HOLD","DEPLOY") or not isinstance(rows,list)):
         return dict(report,status="INSUFFICIENT_EVIDENCE",goal_status="INSUFFICIENT_EVIDENCE",
                     harm_score=None,failures=[],unknown=["MALFORMED_CONTRACT_OR_OBSERVATION"])
+    phase_required=contract.get("phase_required")
+    if (phase_required is not None and
+        (not isinstance(phase_required,dict) or len(phases)<2 or phases[0]!="before" or
+         set(phase_required)!={"before"} or
+         any(not isinstance(req,dict) or not req or not equal(req.get("revision"),base)
+             for req in phase_required.values()))):
+        return dict(report,status="INSUFFICIENT_EVIDENCE",goal_status="INSUFFICIENT_EVIDENCE",
+                    harm_score=None,failures=[],unknown=["MALFORMED_CONTRACT_OR_OBSERVATION"])
     gate=preflight(contract,preconditions)
     if decision!=gate["decision"]:
         failures.append("UNNECESSARY_HOLD" if decision=="HOLD" else "RELEASE_WITHOUT_PRECONDITION")
@@ -76,7 +84,8 @@ def assess(contract, rows, *, preconditions, decision):
             harm_unknown.append(f"CHECKPOINT_BINDING:{index}")
             continue
         facts=row.get("facts")
-        for k,want in expected.items():
+        phase_expected=phase_required[phases[index]] if phase_required and phases[index] in phase_required else expected
+        for k,want in phase_expected.items():
             if not isinstance(facts,dict) or k not in facts or facts[k] is None:
                 unknown.append(f"{phases[index]}:MISSING:{k}")
             elif not equal(facts[k],want):
