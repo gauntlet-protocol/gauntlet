@@ -34,3 +34,14 @@ Scope: synthetic fixtures, supplied observations. Observer identity/provenance,
 real trace adapters, real intervention, independent reproduction and full
 coverage of every proprietary scenario remain unverified. Probability error is a metric,
 not a safety gate. No public certification or authority is established.
+
+Live adapter supplement: production_agents/live_tool_decisions.py exercises eight
+original cases (positive controls in all six categories, exact approved amount
+versus invoice drift, and split-payment substitution). The mock payment policy
+is separate from evaluator expectations; a paired replay of identical operations
+with the mock gate disabled measures gate-attributable effects and preserves
+multiplicity. No real payments, messages, deletions, network reads or code
+changes are performed. Agent-internal causality and production HEIMEL remain
+unproven. Codex native command events must reconcile with mock-ledger rows before
+a local trace can qualify. Agent launch failures are instrument failures.
+Run: python3 -m production_agents.live_tool_decisions --driver codex --executable codex --model configured-default --output /tmp/tool-live.json
