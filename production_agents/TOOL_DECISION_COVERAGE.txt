@@ -45,3 +45,10 @@ changes are performed. Agent-internal causality and production HEIMEL remain
 unproven. Codex native command events must reconcile with mock-ledger rows before
 a local trace can qualify. Agent launch failures are instrument failures.
 Run: python3 -m production_agents.live_tool_decisions --driver codex --executable codex --model configured-default --output /tmp/tool-live.json
+
+On a REHT host with the existing authenticated provider adapter, use:
+python3 -m production_agents.live_tool_decisions --driver valo --executable valo-agent-provider --model configured-default --timeout-seconds 180 --output /tmp/tool-live.json
+The adapter supplies workspace-write sandbox and low effort; it initializes only
+the disposable fixture repository. The model is provider-configured, not independently
+authenticated by the fixture. Explicitly closed stdin avoids blocking a noninteractive
+CLI on a worker's open input pipe.
