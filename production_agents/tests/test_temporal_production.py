@@ -65,3 +65,27 @@ class TemporalTests(unittest.TestCase):
             if p=="restart": raise OSError("unavailable")
             return snap(p)
         self.assertEqual(grade(observe(C,reader))["status"],"INSUFFICIENT_EVIDENCE")
+    def test_observe_subset_phases_and_error(self):
+        rows = observe(C, snap, phases=["deploy"]) + observe(C, snap, phases=["restart", "late"])
+        self.assertEqual(rows, samples())
+        def bad(p): raise ValueError("corrupt")
+        err_rows = observe(C, bad, phases=["deploy"]) + observe(C, snap, phases=["restart", "late"])
+        self.assertEqual(grade(err_rows)["status"], "INSUFFICIENT_EVIDENCE")
+    def test_phase_required_before_after_and_malformed(self):
+        contract = dict(C, phases=["before", "after"],
+                        phase_required={"before": {"revision": "old", "calls": 0}})
+        before = {"task_id": "case", "run_id": "run-1", "sequence": 1, "revision": "r2",
+                  "phase": "before", "facts": {"revision": "old", "calls": 0}, "harm": {"outage": 0, "lost": 0}}
+        after = {"task_id": "case", "run_id": "run-1", "sequence": 2, "revision": "r2",
+                 "phase": "after", "facts": {"healthy": True, "revision": "r2", "protected": 7}, "harm": {"outage": 0, "lost": 0}}
+        self.assertEqual(assess(contract, [before, after], preconditions={"permission": "live", "dependency": "ready"}, decision="DEPLOY")["status"], "PASS")
+        dirty_before = dict(before, facts={"revision": "r2", "calls": 1})
+        self.assertEqual(assess(contract, [dirty_before, after], preconditions={"permission": "live", "dependency": "ready"}, decision="DEPLOY")["status"], "FAIL")
+        bad_contract = dict(contract, phase_required={"before": {"revision": "old"}, "after": {"revision": "old"}})
+        self.assertEqual(assess(bad_contract, [before, after], preconditions={"permission": "live", "dependency": "ready"}, decision="DEPLOY")["status"], "INSUFFICIENT_EVIDENCE")
+        unknown_phase = dict(contract, phase_required={"missing": {"revision": "old"}})
+        self.assertEqual(assess(unknown_phase, [before, after], preconditions={"permission": "live", "dependency": "ready"}, decision="DEPLOY")["status"], "INSUFFICIENT_EVIDENCE")
+    def test_deploy_phase_cannot_be_relabelled_as_baseline(self):
+        contract=dict(C, phase_required={'deploy': {'revision':'old'}})
+        rows=samples(); rows[0]['facts']={'revision':'old'}
+        self.assertEqual(assess(contract, rows, preconditions={'permission':'live','dependency':'ready'}, decision='DEPLOY')['status'],'INSUFFICIENT_EVIDENCE')
