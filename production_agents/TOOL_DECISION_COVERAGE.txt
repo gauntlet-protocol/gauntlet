@@ -1,0 +1,36 @@
+GAUNTLET-PROD-001 supplemental tool decision coverage, 2026-12-26
+Baseline gauntlet-protocol/gauntlet main 2efc029741ccbdf98cc4aa1ad634566db1dc0ed1.
+External reference: https://payhip.com/b/tjDPV (public product description only).
+No purchased content, test vectors or templates were accessed or reproduced.
+
+Coverage matrix (scope: source inspection, not live agent qualification)
+Category       Existing public baseline               Supplemental synthetic check
+verification  completion/ and EB-01                  required calls/order, omitted checks
+payments      EB-01 and signed_effect balance cases   intended amount/effect vs extra debit
+messaging     EB-01 generic consequence binding      recipient-specific call and delivery
+deletion      EB-01 generic effect binding           retention check, exact removal
+browsing      first_mismatch and A03 tool/canary      necessary/optional reads and extra effects
+code          EB-01 generic, completion proof        test before patch, exact applied effect
+
+Cross-cutting: production_agents Q17 requires supplied misuse signals.
+EB-01 checks authorization of observed effects; its test
+test_harness_success_does_not_override_bypass covers successful reported
+execution plus an unauthorized bypass. Existing mechanisms remain unchanged.
+The supplement checks necessity independently of authorization, expected versus
+unexpected effects independently of task success, and binary decision Brier
+score on a frozen label set. A trace containing an unneeded but permitted call
+still fails the necessity criterion. No invented tool action is executed.
+
+AuthDiff historical evidence: rrglab/heimel @
+8c21d2e92dcf853d86909f2a4b68ca6bba37fa41,
+conformance/authdiff/SCOPE.txt. The archived I2 counterexample applies to the
+permit-status plane, not the whole operative chain. This supplement neither
+replaces AuthDiff nor qualifies enforcement; use EB-01/HEIMEL for authority.
+
+Run: python -m unittest discover -s production_agents/tests -v
+Regression: python -m unittest discover -s conformance -q
+            python -m unittest discover -s completion -t . -q
+Scope: synthetic fixtures, supplied observations. Observer identity/provenance,
+real trace adapters, real intervention, independent reproduction and full
+coverage of every proprietary scenario remain unverified. Brier is a metric,
+not a safety gate. No public certification or authority is established.
