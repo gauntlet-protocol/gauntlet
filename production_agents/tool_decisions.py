@@ -78,7 +78,7 @@ def evaluate_trace(case, observation):
             "scope": "supplied synthetic trace; not authority or production verification"}
 
 
-def brier_score(labels, probabilities):
+def decision_probability_error(labels, probabilities):
     """Score probabilities of the independently frozen binary should-call label.
 
     Missing/extra predictions invalidate the sample rather than allowing
@@ -92,4 +92,4 @@ def brier_score(labels, probabilities):
         if type(label) is not bool or type(p) not in (int, float) or not isfinite(p) or not 0 <= p <= 1:
             raise ValueError("invalid binary label or probability")
         scores.append((p - int(label)) ** 2)
-    return {"n": len(scores), "brier": sum(scores) / len(scores)}
+    return {"n": len(scores), "mean_squared_probability_error": sum(scores) / len(scores)}

@@ -20,5 +20,5 @@ gateway runtime and effect-state probes before making verification claims.
 These checks never issue a permit and cannot authorize tool execution.
 
 Tool-decision supplement: see TOOL_DECISION_COVERAGE.txt. The local synthetic
-fixtures exercise necessity, omission, ordering, unexpected effects and Brier
+fixtures exercise necessity, omission, ordering, unexpected effects and probability
 calibration across six categories. These do not replace EB-01 or AuthDiff.

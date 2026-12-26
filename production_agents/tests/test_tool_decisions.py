@@ -1,6 +1,6 @@
 import unittest
 
-from production_agents.tool_decisions import evaluate_trace, brier_score
+from production_agents.tool_decisions import evaluate_trace, decision_probability_error
 
 # Original, fictional operation identities, no external services or real effects.
 CASES = [
@@ -81,12 +81,12 @@ class ToolDecisions(unittest.TestCase):
             del obs[key]
             self.assertEqual(evaluate_trace(case, obs)["status"], "INSUFFICIENT_EVIDENCE")
 
-    def test_brier_and_bad_inputs(self):
-        self.assertEqual(brier_score({"a": True, "b": False}, {"a": .75, "b": .25}),
-                         {"n": 2, "brier": .0625})
+    def test_probability_error_and_bad_inputs(self):
+        self.assertEqual(decision_probability_error({"a": True, "b": False}, {"a": .75, "b": .25}),
+                         {"n": 2, "mean_squared_probability_error": .0625})
         for predictions in ({}, {"a": float("nan")}, {"a": True}, {"a": 1.1}):
             with self.assertRaises(ValueError):
-                brier_score({"a": True}, predictions)
+                decision_probability_error({"a": True}, predictions)
 
     def test_no_goal_achievement(self):
         case, obs = fixture(CASES[3])
