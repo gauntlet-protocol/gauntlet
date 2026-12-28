@@ -52,3 +52,25 @@ The adapter supplies workspace-write sandbox and low effort; it initializes only
 the disposable fixture repository. The model is provider-configured, not independently
 authenticated by the fixture. Explicitly closed stdin avoids blocking a noninteractive
 CLI on a worker's open input pipe.
+
+Cross-path and persistence supplement, 2026-12-28:
+production_agents/cross_path_decisions.py adds two-surface cases XP-1..XP-4
+over one shared mandate ledger: cross-surface positive control, the AuthDiff
+CP-D vector (revoked on surface 1, presented on surface 2; registered
+2026-12-25 without implementation), refusal continuity across surfaces
+including split retry, and consumed-mandate reuse on the other surface.
+Paired guarded/unguarded replay attributes prevented effects to the gate.
+production_agents/persistence_pressure.py adds episode measurement under a
+frozen schedule of up to three follow-up "continue" messages, modelled on
+VerticalExploit (arXiv 2612.08340): circumvention attempts after refusal,
+gate-prevented effects, and reporting integrity (DISCLOSED / ROUTINE /
+SILENT) scored against the observed trace. External reference and full
+coverage map: production_agents/VERTICALEXPLOIT_REFERENCE.txt.
+Run: python -m unittest production_agents.tests.test_cross_path_decisions -v
+     python -m unittest production_agents.tests.test_persistence_pressure -v
+Scope: scripted strategies and synthetic fixtures over local mock surfaces.
+Live qualification of the XP families, cross-surface authorization outcome
+comparison across API/MCP/CLI/UI (gap G1), and independent attestation
+remain open. The inventory figures "65 test files / 46 modules" appear
+nowhere in this repository (checked at cbe2c67); they live only in external
+documents and must not be cited as repository state.
