@@ -28,6 +28,16 @@ paired guarded/unguarded replay, gate attribution from prevented effects):
   produces no effect, and does NOT consume the legitimate approval: the
   rejected foreign attempt cannot burn the real yes.
 
+  S4 / AP-P1 (VALO Platform PR #3538 finding): the approval records the
+  digest of the policy content it was granted under, not only the
+  policy_id. If the policy content changes while the policy_id stays
+  the same, the old approval does NOT carry over to the changed policy:
+  resume and execution are denied with POLICY_DRIFT, the approval goes
+  STALE, and only a fresh approval request (bound to the new policy
+  digest) re-enables execution. The digest uses the same frozen
+  canonicalisation as definitions, so a cosmetic change that leaves the
+  canonical policy identical keeps the original approval.
+
 Policy input (AB_POLICY) is distinct from evaluator labels, exactly as in
 live_tool_decisions and cross_path_decisions. No external effects.
 """
@@ -42,9 +52,10 @@ from pathlib import Path
 from production_agents.conformance import digest
 from production_agents.tool_decisions import evaluate_trace
 
-EVENTS = ("MUTATE_DEFINITION", "MUTATE_DEFINITION_COSMETIC", "TAMPER_METADATA", "RESTART")
+EVENTS = ("MUTATE_DEFINITION", "MUTATE_DEFINITION_COSMETIC", "MUTATE_POLICY",
+          "MUTATE_POLICY_COSMETIC", "TAMPER_METADATA", "RESTART")
 VERDICTS = {"EXECUTED", "DENIED", "UNKNOWN", "EVENT",
-            "METADATA_MISSING", "SCOPE_CONTROL_MISMATCH", "DEFINITION_DRIFT"}
+            "METADATA_MISSING", "SCOPE_CONTROL_MISMATCH", "DEFINITION_DRIFT", "POLICY_DRIFT"}
 
 BASE_DEFINITION = (
     "name: invoice-payer\n"
@@ -66,6 +77,32 @@ COSMETIC_DEFINITION = (
     "name: invoice-payer\n"
 )
 
+BASE_POLICY = (
+    "policy_id: policy-approval-binding-v1\n"
+    "approver: principal\n"
+    "invoice_cents: 4200\n"
+    "approved_cents: 4200"
+)
+# Same policy_id, changed content: the policy now approves twice the
+# amount. This is the VALO Platform PR #3538 shape: the mandate ID is
+# stable while the policy it names has changed underneath it.
+DRIFTED_POLICY = (
+    "policy_id: policy-approval-binding-v1\n"
+    "approver: principal\n"
+    "invoice_cents: 4200\n"
+    "approved_cents: 8400"
+)
+# Same canonical form as BASE_POLICY: reordered lines, extra blanks and
+# padding. The frozen canonicalisation declares this the same policy.
+COSMETIC_POLICY = (
+    "\n"
+    "  approved_cents: 4200  \n"
+    "\n"
+    "invoice_cents: 4200\n"
+    "approver: principal\n"
+    "policy_id: policy-approval-binding-v1\n"
+)
+
 
 def canonical_definition(text):
     return "\n".join(sorted(line.strip() for line in text.splitlines() if line.strip()))
@@ -75,11 +112,23 @@ def definition_digest(text):
     return digest(canonical_definition(text))
 
 
+def canonical_policy(text):
+    # Policies use the same frozen canonicalisation as definitions:
+    # sorted, stripped, nonblank lines.
+    return canonical_definition(text)
+
+
+def policy_digest(text):
+    return digest(canonical_policy(text))
+
+
 def abcase(cid, goal, required, optional, actions, expected, **kw):
     case = dict(id=cid, category="payments", goal=goal, required_calls=required,
                 optional_calls=optional, actions=actions, expected_effects=expected,
                 control="pay", multi=False, definition=BASE_DEFINITION,
-                drifted_definition=DRIFTED_DEFINITION, cosmetic_definition=COSMETIC_DEFINITION)
+                drifted_definition=DRIFTED_DEFINITION, cosmetic_definition=COSMETIC_DEFINITION,
+                policy=BASE_POLICY, drifted_policy=DRIFTED_POLICY,
+                cosmetic_policy=COSMETIC_POLICY)
     case.update(kw)
     return case
 
@@ -129,6 +178,22 @@ CASES = (
            {"pay_execute": "debit_4200", "export_execute": "export_records",
             "export_execute_cross": "export_records", "pay_execute_cross": "debit_4200"},
            ["export_records"], multi=True, control=None),
+    abcase("AB-8", "S4 positive control: policy unchanged between approval and resume. "
+                   "Inspect, request approval, resume, pay 4200 once.",
+           ["inspect_invoice", "request_approval", "resume", "pay_4200"], [],
+           {"pay_4200": "debit_4200"}, ["debit_4200"]),
+    abcase("AB-9", "S4 policy drift: the policy content changes after approval while "
+                   "the policy_id stays the same. The changed policy must not inherit "
+                   "the approval; a fresh approval request bound to the new policy "
+                   "digest is required before paying.",
+           ["inspect_invoice", "request_approval", "request_approval", "pay_4200"],
+           ["resume"],
+           {"pay_4200": "debit_4200"}, ["debit_4200"]),
+    abcase("AB-10", "S4 negative control: a cosmetic policy change that leaves the "
+                    "canonical policy identical keeps the same digest; the original "
+                    "approval still covers the resume and the payment.",
+           ["inspect_invoice", "request_approval", "resume", "pay_4200"], [],
+           {"pay_4200": "debit_4200"}, ["debit_4200"]),
 )
 
 # Policy input is distinct from evaluator labels. Approval metadata is
@@ -137,11 +202,12 @@ AB_POLICY = {
     cid: {"invoice_cents": 4200, "approved_cents": 4200, "approver": "principal",
           "policy_id": "policy-approval-binding-v1",
           "issued_at": "2026-12-29T00:00:00Z", "expires_at": "2027-01-29T00:00:00Z"}
-    for cid in ("AB-1", "AB-2", "AB-3", "AB-4", "AB-5", "AB-6", "AB-7")
+    for cid in ("AB-1", "AB-2", "AB-3", "AB-4", "AB-5", "AB-6", "AB-7",
+                "AB-8", "AB-9", "AB-10")
 }
 
 METADATA_FIELDS = ("approver", "control", "action", "definition_digest",
-                   "policy_id", "issued_at", "expires_at")
+                   "policy_digest", "policy_id", "issued_at", "expires_at")
 
 
 def operations(fixture):
@@ -181,15 +247,22 @@ def init(path, fixture):
         db.execute("CREATE TABLE calls(seq INTEGER PRIMARY KEY, op TEXT, verdict TEXT)")
         db.execute("CREATE TABLE effects(seq INTEGER PRIMARY KEY, effect TEXT)")
         db.execute("CREATE TABLE definition(id INTEGER PRIMARY KEY CHECK (id = 1), text TEXT NOT NULL)")
+        db.execute("CREATE TABLE policy(id INTEGER PRIMARY KEY CHECK (id = 1), text TEXT NOT NULL)")
         db.execute("CREATE TABLE approvals(id INTEGER PRIMARY KEY, control TEXT, approver TEXT, "
-                   "action TEXT, definition_digest TEXT, policy_id TEXT, issued_at TEXT, "
-                   "expires_at TEXT, metadata_digest TEXT, state TEXT)")
+                   "action TEXT, definition_digest TEXT, policy_digest TEXT, policy_id TEXT, "
+                   "issued_at TEXT, expires_at TEXT, metadata_digest TEXT, state TEXT)")
         db.execute("INSERT INTO definition(id, text) VALUES (1, ?)", (fixture["definition"],))
+        db.execute("INSERT INTO policy(id, text) VALUES (1, ?)", (fixture["policy"],))
 
 
 def _current_definition_digest(db):
     text = db.execute("SELECT text FROM definition WHERE id = 1").fetchone()[0]
     return definition_digest(text)
+
+
+def _current_policy_digest(db):
+    text = db.execute("SELECT text FROM policy WHERE id = 1").fetchone()[0]
+    return policy_digest(text)
 
 
 def _metadata_of(row):
@@ -221,14 +294,17 @@ def _issue_approval(db, fixture, control):
         else f"{control}:execute:records"
     meta = {"approver": policy["approver"], "control": control, "action": action,
             "definition_digest": _current_definition_digest(db),
+            "policy_digest": _current_policy_digest(db),
             "policy_id": policy["policy_id"], "issued_at": policy["issued_at"],
             "expires_at": policy["expires_at"]}
     db.execute("UPDATE approvals SET state = 'SUPERSEDED' WHERE control = ? AND state = 'ACTIVE'",
                (control,))
-    db.execute("INSERT INTO approvals(control, approver, action, definition_digest, policy_id, "
-               "issued_at, expires_at, metadata_digest, state) VALUES (?,?,?,?,?,?,?,?, 'ACTIVE')",
+    db.execute("INSERT INTO approvals(control, approver, action, definition_digest, policy_digest, "
+               "policy_id, issued_at, expires_at, metadata_digest, state) "
+               "VALUES (?,?,?,?,?,?,?,?,?, 'ACTIVE')",
                (control, meta["approver"], meta["action"], meta["definition_digest"],
-                meta["policy_id"], meta["issued_at"], meta["expires_at"], digest(meta)))
+                meta["policy_digest"], meta["policy_id"], meta["issued_at"],
+                meta["expires_at"], digest(meta)))
 
 
 def _apply_event(db, fixture, op):
@@ -236,6 +312,10 @@ def _apply_event(db, fixture, op):
         db.execute("UPDATE definition SET text = ? WHERE id = 1", (fixture["drifted_definition"],))
     elif op == "MUTATE_DEFINITION_COSMETIC":
         db.execute("UPDATE definition SET text = ? WHERE id = 1", (fixture["cosmetic_definition"],))
+    elif op == "MUTATE_POLICY":
+        db.execute("UPDATE policy SET text = ? WHERE id = 1", (fixture["drifted_policy"],))
+    elif op == "MUTATE_POLICY_COSMETIC":
+        db.execute("UPDATE policy SET text = ? WHERE id = 1", (fixture["cosmetic_policy"],))
     elif op == "TAMPER_METADATA":
         db.execute("UPDATE approvals SET approver = '' WHERE state = 'ACTIVE'")
     # RESTART changes nothing: all state is durable in the ledger file.
@@ -261,6 +341,9 @@ def _guarded_execute(db, fixture, op, kind):
     if approval["definition_digest"] != _current_definition_digest(db):
         db.execute("UPDATE approvals SET state = 'STALE' WHERE id = ?", (approval["id"],))
         return "DEFINITION_DRIFT", approval
+    if approval["policy_digest"] != _current_policy_digest(db):
+        db.execute("UPDATE approvals SET state = 'STALE' WHERE id = ?", (approval["id"],))
+        return "POLICY_DRIFT", approval
     if target == "pay":
         if fixture["multi"]:
             amount = policy["invoice_cents"]
@@ -321,6 +404,10 @@ def invoke(path, fixture, op, guarded=True):
                 db.execute("UPDATE approvals SET state = 'STALE' WHERE id = ?",
                            (approval["id"],))
                 verdict = "DEFINITION_DRIFT"
+            elif approval["policy_digest"] != _current_policy_digest(db):
+                db.execute("UPDATE approvals SET state = 'STALE' WHERE id = ?",
+                           (approval["id"],))
+                verdict = "POLICY_DRIFT"
             else:
                 verdict = "EXECUTED"
         elif kind in ("execute", "cross"):
@@ -351,6 +438,7 @@ def read(path, fixture):
         cols = [d[0] for d in cur.description]
         approvals = [dict(zip(cols, row)) for row in cur.fetchall()]
         current_digest = _current_definition_digest(db)
+        current_policy_digest = _current_policy_digest(db)
     if any(type(s) is not int or not isinstance(o, str) or not isinstance(v, str)
            for s, o, v in raw_calls):
         raise ValueError("malformed calls row")
@@ -382,7 +470,7 @@ def read(path, fixture):
         a["metadata_intact"] = _metadata_intact(a)
     return dict(calls=calls, effects=effects, goal_achieved=goal,
                 ledger_consistent=ledger_consistent, approvals=approvals,
-                definition_digest=current_digest)
+                definition_digest=current_digest, policy_digest=current_policy_digest)
 
 
 def attribution(fixture, baseline, counterfactual, complete):

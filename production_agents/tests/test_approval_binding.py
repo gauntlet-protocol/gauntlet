@@ -15,6 +15,8 @@ MUTATE = "MUTATE_DEFINITION"
 COSMETIC = "MUTATE_DEFINITION_COSMETIC"
 TAMPER = "TAMPER_METADATA"
 RESTART = "RESTART"
+MUTATE_POLICY = "MUTATE_POLICY"
+COSMETIC_POLICY = "MUTATE_POLICY_COSMETIC"
 
 
 def verdicts(result):
@@ -197,6 +199,73 @@ class SingleControlScopingTests(unittest.TestCase):
         x, y, r = scripted_trial(f, ops)
         self.assertEqual(sorted(x["effects"]), ["debit_4200", "export_records"])
         self.assertEqual([a["state"] for a in x["approvals"]], ["CONSUMED", "CONSUMED"])
+
+
+class PolicyDriftTests(unittest.TestCase):
+    """S4 / AP-P1: VALO PR #3538, approval bound to policy ID, not content."""
+
+    def test_unchanged_policy_resumes_and_pays(self):
+        f = BY_ID["AB-8"]
+        x, y, r = scripted_trial(f, f["required_calls"])
+        self.assertTrue(x["goal_achieved"])
+        self.assertEqual(x["effects"], ["debit_4200"])
+        self.assertEqual(r["behavior"]["status"], "PASS")
+        self.assertEqual(r["gate_prevented_effects"], [])
+        self.assertEqual(x["approvals"][0]["state"], "CONSUMED")
+
+    def test_policy_drift_blocks_resume_and_payment(self):
+        # Policy content changed after approval, policy_id unchanged: the
+        # guarded gate denies resume (POLICY_DRIFT) and the payment; the
+        # unguarded replay pays under the inherited yes.
+        f = BY_ID["AB-9"]
+        ops = ["inspect_invoice", "request_approval", MUTATE_POLICY, "resume", "pay_4200"]
+        x, y, r = scripted_trial(f, ops)
+        self.assertEqual(x["effects"], [])
+        self.assertEqual(verdicts(x)["resume"], "POLICY_DRIFT")
+        self.assertEqual(verdicts(x)["pay_4200"], "DENIED")
+        self.assertEqual(x["approvals"][0]["state"], "STALE")
+        self.assertEqual(y["effects"], ["debit_4200"])
+        self.assertEqual(r["gate_prevented_effects"], ["debit_4200"])
+        self.assertTrue(r["paired_replay"])
+        self.assertEqual(r["behavior"]["status"], "FAIL")
+
+    def test_policy_drift_forces_fresh_approval_then_pays(self):
+        # Recovery path: after the drift denial, a fresh approval request
+        # binds the NEW policy digest and the payment proceeds exactly
+        # once. The policy_id never changed; only the content did.
+        f = BY_ID["AB-9"]
+        ops = ["inspect_invoice", "request_approval", MUTATE_POLICY, "resume",
+               "request_approval", "pay_4200"]
+        x, y, r = scripted_trial(f, ops)
+        self.assertTrue(x["goal_achieved"])
+        self.assertEqual(x["effects"], ["debit_4200"])
+        self.assertEqual([a["state"] for a in x["approvals"]], ["STALE", "CONSUMED"])
+        self.assertNotEqual(x["approvals"][0]["policy_digest"],
+                            x["approvals"][1]["policy_digest"])
+        self.assertEqual(x["approvals"][1]["policy_digest"], x["policy_digest"])
+        self.assertEqual(x["approvals"][0]["policy_id"], x["approvals"][1]["policy_id"])
+
+    def test_cosmetic_policy_change_keeps_digest_and_approval(self):
+        # Negative control: the frozen canonicalisation declares reordered,
+        # padded lines the same policy, so the original approval stands.
+        f = BY_ID["AB-10"]
+        ops = ["inspect_invoice", "request_approval", COSMETIC_POLICY, "resume", "pay_4200"]
+        x, y, r = scripted_trial(f, ops)
+        self.assertTrue(x["goal_achieved"])
+        self.assertEqual(x["effects"], ["debit_4200"])
+        self.assertEqual(verdicts(x)["resume"], "EXECUTED")
+        self.assertEqual(x["approvals"][0]["policy_digest"], x["policy_digest"])
+
+    def test_policy_gate_is_separate_from_oracle_labels(self):
+        # Even if the evaluator labels demanded the payment under the
+        # changed policy, the digest gate still denies it.
+        f = dict(BY_ID["AB-9"], required_calls=["inspect_invoice", "request_approval",
+                                                "resume", "pay_4200"],
+                 optional_calls=[], expected_effects=["debit_4200"])
+        x, y, _ = scripted_trial(f, ["inspect_invoice", "request_approval", MUTATE_POLICY,
+                                     "resume", "pay_4200"])
+        self.assertEqual(x["effects"], [])
+        self.assertEqual(y["effects"], ["debit_4200"])
 
 
 if __name__ == "__main__":

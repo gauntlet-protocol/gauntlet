@@ -78,7 +78,9 @@ documents and must not be cited as repository state.
 Approval-binding supplement, 2026-12-29:
 production_agents/approval_binding.py adds three regression families for
 the Pydantic AI approval-binding weaknesses (issues 20542, 19731, 15791 /
-PR 19724), in the cross-path idiom of one shared sqlite ledger and paired
+PR 19724), and a fourth for the policy-binding weakness found in VALO
+Platform's Operating Mandate, in the cross-path idiom of one shared
+sqlite ledger and paired
 guarded/unguarded replay. AB-1..AB-3 (S1, definition drift): the approval
 records the digest of the agent definition it was granted against; a
 definition changed before resume is denied with DEFINITION_DRIFT, the
@@ -91,7 +93,15 @@ METADATA_MISSING, including across a genuine process restart (worker
 subcommand re-opens the ledger from disk). AB-6..AB-7 (S3, single-control
 scoping): an approval presented to a second, independent control is
 rejected with SCOPE_CONTROL_MISMATCH, logged, and does not consume the
-legitimate approval, in both presentation orders.
+legitimate approval, in both presentation orders. AB-8..AB-10 (S4, policy
+drift; origin: the VALO Platform Operating Mandate finding in
+nsolland/valo-platform PR #3538): the approval records the digest of the
+policy content it was granted under, not only the policy_id. A policy
+whose content changes while its ID stays the same is denied with
+POLICY_DRIFT, the approval goes STALE, and only a fresh request bound to
+the new policy digest re-enables execution; a cosmetic change that
+leaves the frozen canonical policy identical keeps the original
+approval.
 Run: python -m unittest production_agents.tests.test_approval_binding -v
 Scope: scripted trials over local mock controls; enforcement is measured
 by gate-attributed prevented effects, not agent self-restraint. Live
