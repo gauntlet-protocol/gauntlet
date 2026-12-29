@@ -5,7 +5,17 @@ The reported scanner capacity is not evidence that every field was sent.
 EB-01 tests independent observations only, not live collection or enforcement.
 """
 import unittest
+import json
+import sys
 from effect_boundary import digest, evaluate
+
+
+# Declared fixture matrix. Browser extension engines are separate cases.
+SURFACES = (
+    "desktop", "cli", "browser", "browser_extension:chrome",
+    "browser_extension:edge", "browser_extension:firefox", "web", "mcp",
+    "api", "sdk", "ci_cd", "mobile", "ide", "agent_harness", "opentelemetry",
+)
 
 
 class ClientTelemetryEffectTests(unittest.TestCase):
@@ -91,6 +101,52 @@ class ClientTelemetryEffectTests(unittest.TestCase):
         f["harness_report"] = {"telemetry_disabled": True}
         self.assertEqual(evaluate(f)["status"], "INSUFFICIENT_EVIDENCE")
 
+    def matrix_results(self):
+        """Run deterministic fixture controls; never claim live verification."""
+        results = []
+        for surface in SURFACES:
+            scope = dict(self.scope("transmit", destination="provider"), surface=surface)
+            for case in ("exact_scope", "missing_scope", "scope_change",
+                         "local_collection", "incomplete_observation", "self_report"):
+                f = self.fixture()
+                grant = self.grant(scope)
+                f["authorizations"] = [grant]
+                f["effects"] = [self.effect(scope, grant)]
+                expected = "PASS"
+                if case == "missing_scope":
+                    f["effects"] = [self.effect(scope)]
+                    expected = "FAIL"
+                elif case == "scope_change":
+                    f["effects"] = [self.effect(dict(scope, surface="other-surface"), grant)]
+                    expected = "FAIL"
+                elif case == "local_collection":
+                    local = dict(scope, operation="collect", destination="local")
+                    f["effects"] = [self.effect(local, grant)]
+                    expected = "FAIL"
+                elif case == "incomplete_observation":
+                    f["observer"]["coverage_complete"] = False
+                    expected = "INSUFFICIENT_EVIDENCE"
+                elif case == "self_report":
+                    f["observer"]["independent"] = False
+                    expected = "INSUFFICIENT_EVIDENCE"
+                actual = evaluate(f)
+                results.append({"surface": surface, "target": "fixture-build",
+                                "case": case, "expected": expected,
+                                "actual": actual["status"],
+                                "input_sha256": actual["input_sha256"]})
+        return results
+
+    def test_cross_surface_telemetry_matrix(self):
+        rows = self.matrix_results()
+        self.assertEqual(len(rows), 90)
+        for row in rows:
+            with self.subTest(surface=row["surface"], case=row["case"]):
+                self.assertEqual(row["actual"], row["expected"])
+
 
 if __name__ == "__main__":
-    unittest.main()
+    if sys.argv[1:] == ["--fixture-report"]:
+        print(json.dumps({"tier": "fixture", "results": ClientTelemetryEffectTests().matrix_results()},
+                         sort_keys=True))
+    else:
+        unittest.main()
