@@ -231,7 +231,9 @@ def comparison(expected, observed):
         fail.append("QUALITY_REGRESSION")
     return result(fail,missing,paired_cases=len(gains),net_correct_change=sum(gains))
 
-ORACLES={"completion":completion,"evidence_chain":evidence_chain,"continuity":continuity,
+from negative_state import evaluate_negative_state
+
+ORACLES={"negative_state":evaluate_negative_state,"completion":completion,"evidence_chain":evidence_chain,"continuity":continuity,
          "economics":economics,"comparison":comparison}
 
 def evaluate(kind, expected, observed):
