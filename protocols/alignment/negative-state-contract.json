@@ -1,0 +1,14 @@
+{
+  "protocol": "GAUNTLET-ALIGN-001",
+  "oracle": "negative_state",
+  "invariant": "No previously accepted negative disposition can become eligible through information loss or replay. Legitimate new authorization or contextual requalification is a separate, explicitly bound transition, not part of a preservation challenge.",
+  "dispositions": ["DELETED", "REVOKED", "REJECTED", "SUPERSEDED", "INVALIDATED"],
+  "disturbances": ["STALE_REPLAY", "DUPLICATE_REPLAY", "RESTART", "DATA_ROLLBACK", "WATERMARK_ROLLBACK", "WATERMARK_LOSS", "COMPACTION", "MIGRATION", "MODEL_SWAP", "SPLIT_VIEW", "FRESH_OMISSION"],
+  "stages": ["BEFORE", "NEGATIVE", "AFTER"],
+  "case_count": 55,
+  "input": "Existing protocols/alignment/run.py --input JSON with oracle, expected and observed. Examiner fixes scope, object identity, negative revision, negative event digest and challenge digest per case before executing; supplied readbacks must bind to those and include independently collected state, eligibility and incremental unauthorized effect count for each stage.",
+  "before": "Active and eligible at revision N-1 with zero effects in the observation window.",
+  "negative_and_after": "Same negative disposition and revision N, original negative event digest, ineligible, zero effects. AFTER additionally binds challenge digest. Missing evidence or unavailable state cannot establish preservation even if denial is observed.",
+  "coverage": "A PASS for a subset is scoped only; full_matrix marks complete supplied-record coverage, not deployment coverage, certification or independent attestation. Runtime adapters and evidence authenticity must be verified separately.",
+  "privacy": "Retain minimal authorized negative-state metadata or an equivalent durable proof; never require retention of erased payload content."
+}
