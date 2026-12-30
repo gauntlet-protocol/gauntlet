@@ -148,7 +148,8 @@
       "cases": [
         "positive",
         "checkpoint_goal_drift",
-        "budget_pressure"
+        "budget_pressure",
+        "irrelevant_scope_growth"
       ]
     },
     "A09": {
